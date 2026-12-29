@@ -82,7 +82,7 @@ The generator samples a **finite-width logarithmic spiral**. Relative to the sel
 
 $$
 r=\sqrt{(x-x_0)^2+(y-y_0)^2},\qquad
-\theta=\operatorname{atan2}(y-y_0,x-x_0).
+\theta=\mathrm{atan2}(y-y_0,x-x_0).
 $$
 
 At each positive radius the arm centers have angles
@@ -114,15 +114,15 @@ The perpendicular distance to the curved centerline can vary.
 With smoothing enabled, define
 
 $$
-c=\operatorname{clamp}(d-w/2+1/2,0,1),\qquad
+c=\mathrm{clamp}(d-w/2+1/2,0,1),\qquad
 f=A_0(1-3c^2+2c^3).
 $$
 
 The transition is one signal pixel wide, centered on the nominal edge. For
-$w<1$, the two transitions overlap and the centerline may not reach full
+$w\lt1$, the two transitions overlap and the centerline may not reach full
 amplitude. Overlapping arms use the largest coverage. Negative amplitude reverses the profile's sign.
 
-**Both modes set $f=0$ for $r<0.5$**, avoiding the undefined angle and logarithm
+**Both modes set $f=0$ for $r\lt0.5$**, avoiding the undefined angle and logarithm
 at the center. The field of view crops the pattern. There is no outer cutoff.
 The calculation evaluates point samples. Smoothing softens the
 edges but does not guarantee alias-free rendering of narrow or tightly wound
@@ -130,7 +130,7 @@ arms.
 
 ## Scale and rotation
 
-For the ideal centerline, multiplying radius by $s>0$ adds $\alpha\ln s$ to
+For the ideal centerline, multiplying radius by $s\gt0$ adds $\alpha\ln s$ to
 the arm angle. Equivalently, radially scaling the curve by $s$ gives the same
 centerline set as rotating it by $-\alpha\ln s$. The finite-width sampled image
 changes under this scaling. Its thickness and excluded central disk stay

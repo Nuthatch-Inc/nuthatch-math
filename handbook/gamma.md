@@ -7,7 +7,7 @@
 The gamma function extends the factorial to noninteger arguments. At a positive integer $n$, its value is $(n-1)!$. Chirplet evaluates the function at the real part of each sample. It is undefined at zero and the negative integers.
 
 $$
-g[x] = \Gamma(\operatorname{Re}(f[x]))
+g[x] = \Gamma(\mathrm{Re}(f[x]))
 $$
 
 ---

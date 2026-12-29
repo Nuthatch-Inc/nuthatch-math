@@ -45,7 +45,7 @@ input and tap 4 multiplies the input four samples earlier.
 | 4 | 0.000000 |
 
 The five taps are symmetric about tap 2. At offsets $m=-2,-1,0,1,2$,
-evaluate $\operatorname{sinc}(2f_cm)$ using the normalized sinc
+evaluate $\mathrm{sinc}(2f_cm)$ using the normalized sinc
 and cutoff $f_c=1/4$. This gives $0,2/\pi,1,2/\pi,0$. Divide each by
 $1+4/\pi$. The center becomes $\pi/(\pi+4)$ and each neighbor
 becomes $2/(\pi+4)$. These weights add to 1, so the filter preserves
@@ -109,7 +109,7 @@ For Lowpass use $B=2f_c$. For Highpass use $B=1-2f_c$.
 For a nonempty band, form
 
 ```math
-q[m]=w[m]\,\operatorname{sinc}(B m).
+q[m]=w[m]\,\mathrm{sinc}(B m).
 ```
 
 Divide each weight by their sum to give the lowpass prototype unit
@@ -132,7 +132,7 @@ intervals, one on each side of zero.
 
 ```math
 \begin{aligned}
-q_B[m] &= 2W\,\operatorname{sinc}(Wm)\\ &\quad{}\cdot\cos(2\pi c m).
+q_B[m] &= 2W\,\mathrm{sinc}(Wm)\\ &\quad{}\cdot\cos(2\pi c m).
 \end{aligned}
 ```
 

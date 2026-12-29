@@ -84,7 +84,7 @@ Inside $|x'|\leq w/2$ and $|y'|\leq h/2$, the strip index is
 $k=\min(N-1,\lfloor N(x'/w+1/2)\rfloor)$ and the value is $A_0 k/(N-1)$.
 Outside the rectangle the value is zero. The minimum keeps the right boundary
 in the last strip. Here $N\geq2$,
-$w,h>0$, and $\lfloor\cdot\rfloor$ is the floor function.
+$w,h\gt0$, and $\lfloor\cdot\rfloor$ is the floor function.
 
 ## Key Properties
 

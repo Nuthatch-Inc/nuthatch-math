@@ -19,7 +19,7 @@ U(x,y,z) = \mathcal{P}_{z,\mathrm{method}}[U_0](x,y)
 
 ## Properties
 
-- **Angular spectrum**: exact scalar kernel $H_{AS} = e^{\mathrm{i} 2\pi z \sqrt{1/\lambda^2 - f_x^2 - f_y^2}}$; evanescent components ($f_x^2 + f_y^2 > 1/\lambda^2$) are set to zero.
+- **Angular spectrum**: exact scalar kernel $H_{AS} = e^{\mathrm{i} 2\pi z \sqrt{1/\lambda^2 - f_x^2 - f_y^2}}$; evanescent components ($f_x^2 + f_y^2 \gt 1/\lambda^2$) are set to zero.
 - **Fresnel**: paraxial kernel $H = e^{\mathrm{i} kz} e^{-\mathrm{i}\pi\lambda z (f_x^2 + f_y^2)}$.
 - **Fraunhofer**: the far field is the scaled Fourier transform of the input aperture.
 - **Energy conserving**: angular-spectrum and Fresnel propagation are unitary apart from the evanescent cutoff.

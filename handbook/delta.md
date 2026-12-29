@@ -7,7 +7,7 @@
 An in-bounds impulse places $A_0$ at one sample, drawn as an arrow. Its continuous mathematical counterpart is the Dirac delta.
 
 ```math
-f[n] = A_0\,\delta_{n,n_0},\qquad n_0=\operatorname{round}(x_0)
+f[n] = A_0\,\delta_{n,n_0},\qquad n_0=\mathrm{round}(x_0)
 ```
 
 ## Parameters
@@ -126,8 +126,8 @@ of this relationship, with its selected normalization.
 In the distributional sense,
 
 $$
-\delta(x)=\lim_{b\to0^+}\frac1b\operatorname{RECT}(x/b)
-=\lim_{b\to0^+}\frac1b\operatorname{TRI}(x/b).
+\delta(x)=\lim_{b\to0^+}\frac1b\mathrm{RECT}(x/b)
+=\lim_{b\to0^+}\frac1b\mathrm{TRI}(x/b).
 $$
 
 Both approximating functions have integral 1. These are continuous limits,

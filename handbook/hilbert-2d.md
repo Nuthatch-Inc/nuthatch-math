@@ -30,8 +30,8 @@ Directional half-plane Hilbert transform with an optional analytic-signal output
 Write the frequency coordinates in unshifted DFT order, $u=0,\ldots,N_x-1$ and $v=0,\ldots,N_y-1$. Positive vertical frequency follows the signal's increasing y direction, upward with **Math** axes and downward with **Image** axes. A coordinate is **self-conjugate** when it is zero or, for an even axis length, the Nyquist index $N/2$.
 
 1. If both coordinates are self-conjugate, set $s(u,v)=0$.
-2. If y is not self-conjugate, use $s=+1$ for $0<v<N_y/2$ and $s=-1$ otherwise.
-3. If only y is self-conjugate, use the horizontal frequency. Set $s=+1$ for $0<u<N_x/2$ and $s=-1$ otherwise.
+2. If y is not self-conjugate, use $s=+1$ for $0\lt v\lt N_y/2$ and $s=-1$ otherwise.
+3. If only y is self-conjugate, use the horizontal frequency. Set $s=+1$ for $0\lt u\lt N_x/2$ and $s=-1$ otherwise.
 
 Then compute
 

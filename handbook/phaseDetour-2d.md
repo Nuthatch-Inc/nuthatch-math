@@ -7,7 +7,7 @@
 Chirplet uses the real part of the input image to create a binary hologram. You can add random phase before Chirplet computes the Fourier transform. Each Fourier coefficient controls the size and position of an opening in a small grid of pixels.
 
 ```math
-H_{d,w}\!\left[\mathcal{F}\!\left\{R_L(\operatorname{Re}(f))\, e^{\mathrm{i}\phi}\right\}\right]
+H_{d,w}\!\left[\mathcal{F}\!\left\{R_L(\mathrm{Re}(f))\, e^{\mathrm{i}\phi}\right\}\right]
 ```
 
 ## Parameters

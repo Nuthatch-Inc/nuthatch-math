@@ -75,8 +75,8 @@ The constant function produces uniform amplitude $A_0$ at every coordinate $(x, 
 ## Key Properties
 
 For $A_0\ne0$, support is the whole plane and total squared-magnitude energy
-is infinite. The whole-plane integral diverges positively for $A_0>0$ and
-negatively for $A_0<0$. At $A_0=0$, the function has empty support, zero integral
+is infinite. The whole-plane integral diverges positively for $A_0\gt0$ and
+negatively for $A_0\lt0$. At $A_0=0$, the function has empty support, zero integral
 and zero energy. Its domain is still the whole plane.
 
 A constant is unchanged by translation, rotation or nonsingular coordinate

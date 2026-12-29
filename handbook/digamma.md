@@ -7,7 +7,7 @@
 The digamma function is the ratio of the derivative of the gamma function to the gamma function itself. Chirplet evaluates it at the real part of each sample.
 
 $$
-g[n] = \psi(\operatorname{Re}(f[n])), \qquad \psi(x)=\Gamma'(x)/\Gamma(x)
+g[n] = \psi(\mathrm{Re}(f[n])), \qquad \psi(x)=\Gamma'(x)/\Gamma(x)
 $$
 
 ---
@@ -28,7 +28,7 @@ input value alone. Neighboring samples can have any spacing.
 <!-- shared:example -->
 ## Why do successive differences shrink at the positive integers?
 
-Take the logarithm of $\Gamma(x+1)=x\Gamma(x)$ for $x>0$.
+Take the logarithm of $\Gamma(x+1)=x\Gamma(x)$ for $x\gt0$.
 Differentiating gives $\psi(x+1)=\psi(x)+1/x$. Start with
 $\psi(1)=-\gamma$, where Euler’s constant $\gamma$ is about 0.577216.
 

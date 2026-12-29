@@ -20,7 +20,7 @@ f(x,y)=A_0\cos(n\theta+\phi)\,\mathbf{1}_{r\le R}
 
 ## Properties
 
-- Constant along each ray for $0<r\le R$
+- Constant along each ray for $0\lt r\le R$
 - $n$ positive and $n$ negative lobes for positive amplitude
 - Separable as a radial aperture times an angular cosine
 
@@ -75,12 +75,12 @@ The Angular Function generator evaluates
 
 ```math
 f(x,y)=\begin{cases}
-A_0\cos(n\theta+\phi),&r\le R,\\ 0,&r>R,
+A_0\cos(n\theta+\phi),&r\le R,\\ 0,&r\gt R,
 \end{cases}
 ```
 
 where $r=\sqrt{(x-x_0)^2+(y-y_0)^2}$ and
-$\theta=\operatorname{atan2}(y-y_0,x-x_0)$ away from the center. Angle zero
+$\theta=\mathrm{atan2}(y-y_0,x-x_0)$ away from the center. Angle zero
 points along positive $x$. Positive angle turns toward positive $y$. Image
 coordinates can therefore reverse its apparent screen direction.
 
@@ -102,7 +102,7 @@ The amplitude may be negative, reversing the lobes' signs, or zero. Phase
 shifts the cosine. A phase change $\Delta\phi$ rotates the pattern by
 $-\Delta\phi/n$ radians. The angular displacement depends on the mode number.
 Along each ray the value is independent of radius for
-$0<r\le R$. Outside the aperture the value is zero.
+$0\lt r\le R$. Outside the aperture the value is zero.
 <!-- /shared -->
 
 See the [Angular Function implementation](../src/signals/generators2d/angularFunction.js) and the [2D generator guide](../GENERATORS_2D.md).

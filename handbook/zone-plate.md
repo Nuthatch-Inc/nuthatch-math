@@ -95,7 +95,7 @@ $\tau\in[0,1]$ is enabled,
 
 ```math
 t_\mathrm{binary}(r)=
-\begin{cases}1 & t(r)\geq\tau,\\0 & t(r)<\tau.\end{cases}
+\begin{cases}1 & t(r)\geq\tau,\\0 & t(r)\lt\tau.\end{cases}
 ```
 
 At the usual $\tau=1/2$, transitions occur where the cosine is zero.

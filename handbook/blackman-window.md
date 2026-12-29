@@ -166,9 +166,9 @@ normalize area or energy. With $L=2|b|$ and Fourier kernel
 $e^{-\mathrm{i} 2\pi\nu x}$, the complete transform is
 
 $$W(\nu)=A_0 L e^{-\mathrm{i} 2\pi\nu x_0}
-\left[0.42\operatorname{sinc}(L\nu)
-+0.25\operatorname{sinc}(L\nu-1)+0.25\operatorname{sinc}(L\nu+1)
-+0.04\operatorname{sinc}(L\nu-2)+0.04\operatorname{sinc}(L\nu+2)\right],$$
+\left[0.42\mathrm{sinc}(L\nu)
++0.25\mathrm{sinc}(L\nu-1)+0.25\mathrm{sinc}(L\nu+1)
++0.04\mathrm{sinc}(L\nu-2)+0.04\mathrm{sinc}(L\nu+2)\right],$$
 
 where sinc is normalized. Finite sampled transforms have the sampling and
 window-length qualifications stated above. Tiny edge displacements can be

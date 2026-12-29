@@ -7,7 +7,7 @@
 A rectangular opening with half amplitude on each edge and quarter amplitude at a corner.
 
 $$
-f(x,y)=A_0\operatorname{rect}(x'/w)\operatorname{rect}(y'/h)
+f(x,y)=A_0\mathrm{rect}(x'/w)\mathrm{rect}(y'/h)
 $$
 
 ## Parameters
@@ -77,10 +77,10 @@ $$
 its value is
 
 ```math
-f(x,y)=A_0\operatorname{rect}(x'/w)\operatorname{rect}(y'/h),
+f(x,y)=A_0\mathrm{rect}(x'/w)\mathrm{rect}(y'/h),
 \qquad
-\operatorname{rect}(t)=\begin{cases}
-1 & |t|<1/2,\\ 1/2 & |t|=1/2,\\ 0 & |t|>1/2.
+\mathrm{rect}(t)=\begin{cases}
+1 & |t|\lt1/2,\\ 1/2 & |t|=1/2,\\ 0 & |t|\gt1/2.
 \end{cases}
 ```
 
@@ -99,7 +99,7 @@ Amplitude may have either sign. All remaining parameters must be finite.
 
 ## Area and Energy
 
-For $w,h>0$, the continuous signed integral is $A_0wh$ and the energy is
+For $w,h\gt0$, the continuous signed integral is $A_0wh$ and the energy is
 $A_0^2wh$. With nonzero amplitude, support is the closed rectangle. With zero
 amplitude it is empty. Finite-grid sums count sample centers and need not equal
 the continuous area.
@@ -120,13 +120,13 @@ Using frequencies in cycles per coordinate unit and the continuous kernel
 $e^{-2\pi\mathrm{i}(x\xi+y\eta)}$,
 
 ```math
-F(\xi,\eta)=A_0wh\,\operatorname{sinc}_N(w\xi')\,
-\operatorname{sinc}_N(h\eta')\,e^{-2\pi\mathrm{i}(x_0\xi+y_0\eta)},
+F(\xi,\eta)=A_0wh\,\mathrm{sinc}_N(w\xi')\,
+\mathrm{sinc}_N(h\eta')\,e^{-2\pi\mathrm{i}(x_0\xi+y_0\eta)},
 ```
 
 where $\xi'=\xi\cos\theta+\eta\sin\theta$,
 $\eta'=-\xi\sin\theta+\eta\cos\theta$, and
-$`\operatorname{sinc}_N(t)=\sin(\pi t)/(\pi t)`$ with value 1 at zero.
+$`\mathrm{sinc}_N(t)=\sin(\pi t)/(\pi t)`$ with value 1 at zero.
 If using the unnormalized sinc form, its arguments are $\pi w\xi'$ and
 $\pi h\eta'$ instead. This is the amplitude transform. Diffraction intensity
 is proportional to its squared magnitude.

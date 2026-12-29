@@ -7,7 +7,7 @@
 A closed circular wedge with a configurable diameter, orientation and angular width.
 
 ```math
-f(x,y)=A_0\,\mathbf{1}_{r\le d/2}\,\mathbf{1}_{r=0\;\mathrm{or}\;|\operatorname{wrap}(\theta-\theta_0)|\le\Delta\theta/2}
+f(x,y)=A_0\,\mathbf{1}_{r\le d/2}\,\mathbf{1}_{r=0\;\mathrm{or}\;|\mathrm{wrap}(\theta-\theta_0)|\le\Delta\theta/2}
 ```
 
 ## Parameters
@@ -79,14 +79,14 @@ The **sector** is the closed wedge cut from a disk of diameter $d$.
 Its vertex is $(x_0,y_0)$. Define
 
 $$r=\sqrt{(x-x_0)^2+(y-y_0)^2},\qquad
-\theta=\operatorname{atan2}(y-y_0,x-x_0)\quad(r>0).$$
+\theta=\mathrm{atan2}(y-y_0,x-x_0)\quad(r\gt0).$$
 
-Let $\operatorname{wrap}$ choose the equivalent angle in $[-\pi,\pi]$.
+Let $\mathrm{wrap}$ choose the equivalent angle in $[-\pi,\pi]$.
 The sampled value is
 
 ```math
 f(x,y)=\begin{cases}
-A_0 & r=0,\\ A_0 & 0<r\le d/2\ \text{and}\ |\operatorname{wrap}(\theta-\theta_0)|\le\Delta\theta/2,\\ 0 & \text{otherwise}.
+A_0 & r=0,\\ A_0 & 0\lt r\le d/2\ \text{and}\ |\mathrm{wrap}(\theta-\theta_0)|\le\Delta\theta/2,\\ 0 & \text{otherwise}.
 \end{cases}
 ```
 
@@ -95,7 +95,7 @@ Wrapping means a sector centered at $\pi$ extends on both sides of the negative
 $x$ axis. Positive angles follow the signal's coordinate axes. Changing the
 image's Y-axis convention changes how that orientation appears on screen.
 
-Diameter must be positive and $0<\Delta\theta\le2\pi$. The initial opening angle
+Diameter must be positive and $0\lt\Delta\theta\le2\pi$. The initial opening angle
 is $\pi/2$ (90°), centered at zero. All boundaries have full amplitude.
 This is a hard sampled mask, without smoothing or pixel-area integration.
 A narrow wedge can miss grid samples, and ordinary floating-point rounding can

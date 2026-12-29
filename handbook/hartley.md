@@ -7,7 +7,7 @@
 Cosine-plus-sine transform; real inputs stay real, and unitary normalization makes it self-inverse.
 
 $$
-H[k] = \frac{1}{d}\sum_{n=0}^{N-1} f[n]\operatorname{cas}(2\pi kn/N)
+H[k] = \frac{1}{d}\sum_{n=0}^{N-1} f[n]\mathrm{cas}(2\pi kn/N)
 $$
 
 ## Parameters
@@ -19,7 +19,7 @@ $$
 - **Self-inverse**: Applying the default unitary transform twice returns the input.
 - **Channel preserving**: Real input stays real; complex input transforms each channel independently.
 - **Equivalent information**: Contains the same spectral information as the Fourier transform.
-- **CAS kernel**: $\operatorname{cas}(\theta)=\cos\theta+\sin\theta$.
+- **CAS kernel**: $\mathrm{cas}(\theta)=\cos\theta+\sin\theta$.
 
 ---
 

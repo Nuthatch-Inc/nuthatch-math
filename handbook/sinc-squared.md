@@ -87,7 +87,7 @@ Let $u=(x-x_0)/b_0$ for center $x_0$ and nonzero scale $b_0$.
 The normalized form matches Easton's Chapter 6, “SINC² Function,” equations
 6.35–6.36. In the unnormalized form, the first zeros are at
 $x_0\pm\pi|b_0|$, the area is $A_0\pi|b_0|$, and the centered continuous
-Fourier transform is $A_0\pi|b_0|\operatorname{TRI}(\pi b_0\xi)$.
+Fourier transform is $A_0\pi|b_0|\mathrm{TRI}(\pi b_0\xi)$.
 Both forms multiply the squared profile by the signed amplitude $A_0$.
 <!-- /shared -->
 

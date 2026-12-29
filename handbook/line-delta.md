@@ -141,14 +141,14 @@ $$
 
 ## Angular Form
 
-In polar coordinates, for $r>0$,
+In polar coordinates, for $r\gt0$,
 
 $$
 \delta(r\cos(\theta-\phi))=\frac{1}{r}\left[
 \delta_{2\pi}(\theta-\phi-\pi/2)+\delta_{2\pi}(\theta-\phi+\pi/2)\right]
 $$
 
-For $r>0$, both opposite rays contribute. Here $\delta_{2\pi}$ is the periodic
+For $r\gt0$, both opposite rays contribute. Here $\delta_{2\pi}$ is the periodic
 angular delta. The factor $1/r$ converts angular density to unit line density.
 The sampled strip keeps its amplitude along the line.
 

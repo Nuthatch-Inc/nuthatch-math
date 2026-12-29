@@ -7,7 +7,7 @@
 Invert returns the complex reciprocal of each nonzero sample or pixel. At zero, where the reciprocal is undefined, Chirplet returns zero.
 
 ```math
-\operatorname{inv}(f) =
+\mathrm{inv}(f) =
 \begin{cases}
   \bar f/|f|^2 & f\ne 0\\ 0 & f=0
 \end{cases}

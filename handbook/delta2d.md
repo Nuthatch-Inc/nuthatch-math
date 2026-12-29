@@ -115,7 +115,7 @@ approximating function has integral 1 before taking the limit.
 
 $$
 \delta(x)\delta(y)=\lim_{a,b\to0^+}
-\frac{1}{ab}\operatorname{RECT}(x/a)\operatorname{RECT}(y/b).
+\frac{1}{ab}\mathrm{RECT}(x/a)\mathrm{RECT}(y/b).
 $$
 
 For a 2D Gaussian of standard deviation $\sigma$,
@@ -129,7 +129,7 @@ For a disk of **diameter** $a$, area $\pi a^2/4$,
 
 $$
 \delta(x)\delta(y)=\lim_{a\to0^+}
-\frac{4}{\pi a^2}\mathbf 1_{\sqrt{x^2+y^2}<a/2}.
+\frac{4}{\pi a^2}\mathbf 1_{\sqrt{x^2+y^2}\lt a/2}.
 $$
 
 Simply shrinking one of these shapes on a fixed pixel grid does not implement
@@ -138,7 +138,7 @@ sample. Use the Delta generator for a discrete impulse.
 
 ## Polar coordinates
 
-Away from the origin, an impulse at $(r_0,\theta_0)$ with $r_0>0$ has the form
+Away from the origin, an impulse at $(r_0,\theta_0)$ with $r_0\gt0$ has the form
 
 $$
 \frac{\delta(r-r_0)\delta_{2\pi}(\theta-\theta_0)}{r_0},

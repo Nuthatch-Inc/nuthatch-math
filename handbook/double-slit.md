@@ -78,7 +78,7 @@ console.table([-3, -2, -1, 0, 1, 2, 3].map(x => ({
 The two openings occupy the closed intervals
 
 ```math
-I_\pm=[x_0\pm d-w/2,\;x_0\pm d+w/2],\qquad d\ge0,\quad w>0.
+I_\pm=[x_0\pm d-w/2,\;x_0\pm d+w/2],\qquad d\ge0,\quad w\gt0.
 ```
 
 The function equals $A_0$ inside their **union** and zero outside:
@@ -102,9 +102,9 @@ areas or Fourier integrals, but they can change a sampled sequence and its DFT.
 The center-to-center distance is $2d$. Each slit has full width $w$, and the
 total span is $2d+w$. There are three cases:
 
-- $2d>w$: two disjoint openings, with a gap of $2d-w$.
+- $2d\gt w$: two disjoint openings, with a gap of $2d-w$.
 - $2d=w$: the openings meet at one point.
-- $2d<w$: they overlap and form one opening of width $2d+w$.
+- $2d\lt w$: they overlap and form one opening of width $2d+w$.
 
 Let $b=\max(w-2d,0)$ be the overlap width. Counting it once gives
 
@@ -119,12 +119,12 @@ Let $b=\max(w-2d,0)$ be the overlap width. Counting it once gives
 
 Using the continuous convention
 $`F(\xi)=\int f(x)e^{-\mathrm{i}2\pi x\xi}\,dx`$ and the **normalized** sinc,
-$\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$ with value one at zero,
+$\mathrm{sinc}(u)=\sin(\pi u)/(\pi u)$ with value one at zero,
 
 $$
 F(\xi)=A_0 e^{-\mathrm{i}2\pi x_0\xi}
-\left[2w\operatorname{sinc}(w\xi)\cos(2\pi d\xi)
--b\operatorname{sinc}(b\xi)\right].
+\left[2w\mathrm{sinc}(w\xi)\cos(2\pi d\xi)
+-b\mathrm{sinc}(b\xi)\right].
 $$
 
 The last term subtracts the doubly counted overlap. At $b=0$ it is zero.
@@ -132,13 +132,13 @@ For disjoint or just-touching slits, this reduces to
 
 ```math
 F(\xi)=2A_0w\,e^{-\mathrm{i}2\pi x_0\xi}
-\operatorname{sinc}(w\xi)\cos(2\pi d\xi).
+\mathrm{sinc}(w\xi)\cos(2\pi d\xi).
 ```
 
 The sinc factor is the single-opening envelope. The cosine produces the
 interference fringes. Translating the aperture changes Fourier phase through
 $e^{-\mathrm{i}2\pi x_0\xi}$, while leaving its Fourier magnitude unchanged.
-For $d>0$, the cosine-squared fringe factor in intensity has period $1/(2d)$.
+For $d\gt0$, the cosine-squared fringe factor in intensity has period $1/(2d)$.
 The formula's normalized sinc is fixed by this transform convention; changing
 the separate Sinc generator's preferred form does not change this identity.
 
@@ -147,7 +147,7 @@ It is not generally identical to this continuous Fourier integral.
 
 ## Narrow-slit limit
 
-Hold $d>0$ fixed and divide the profile by the slit width $w$. Each opening
+Hold $d\gt0$ fixed and divide the profile by the slit width $w$. Each opening
 then keeps its signed area $A_0$ as it narrows. In the sense of distributions,
 
 $$\lim_{w\to0^+}\frac{f(x)}{w}

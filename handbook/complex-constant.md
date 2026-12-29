@@ -18,7 +18,7 @@ $$
 ## Properties
 
 - Constant magnitude: $|f[x]| = \sqrt{A_0^2 + A_1^2}$ for all $x$
-- Constant phase: $\angle f[x] = \operatorname{atan2}(A_1,A_0)$ for a nonzero constant
+- Constant phase: $\angle f[x] = \mathrm{atan2}(A_1,A_0)$ for a nonzero constant
 - Real part: $`\Re\{f[x]\} = A_0`$
 - Imaginary part: $`\Im\{f[x]\} = A_1`$
 - Invariant under translation and scaling
@@ -91,7 +91,7 @@ $$
 where:
 
 - Magnitude: $|A| = \sqrt{A_0^2 + A_1^2}$
-- Phase: $\phi = \operatorname{atan2}(A_1,A_0)$
+- Phase: $\phi = \mathrm{atan2}(A_1,A_0)$
 
 The two-argument arctangent selects the correct quadrant, including points on the
 imaginary axis. Phase is mathematically undefined when both components are zero.

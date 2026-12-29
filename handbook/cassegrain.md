@@ -7,7 +7,7 @@
 An annular pupil: one circular aperture minus a smaller concentric aperture.
 
 $$
-A_0\left[\operatorname{CYL}(r/d_o)-\operatorname{CYL}(r/d_i)\right]
+A_0\left[\mathrm{CYL}(r/d_o)-\mathrm{CYL}(r/d_i)\right]
 $$
 
 ## Parameters
@@ -67,12 +67,12 @@ console.table(points.map(([x, y]) => {
 <!-- shared:definition -->
 ## Formula and edges
 
-Let $r=\sqrt{(x-x_0)^2+(y-y_0)^2}$, with $d_o>0$ and $0<d_i\le d_o$. Then
+Let $r=\sqrt{(x-x_0)^2+(y-y_0)^2}$, with $d_o\gt0$ and $0\lt d_i\le d_o$. Then
 
-$$f(x,y)=A_0\left[\operatorname{CYL}(r/d_o)-\operatorname{CYL}(r/d_i)\right].$$
+$$f(x,y)=A_0\left[\mathrm{CYL}(r/d_o)-\mathrm{CYL}(r/d_i)\right].$$
 
 Each Cylinder has value 1 inside its circle, 1/2 exactly on its boundary and zero
-outside. For $0<d_i<d_o$, the annulus consequently has full amplitude between the
+outside. For $0\lt d_i\lt d_o$, the annulus consequently has full amplitude between the
 circles and **half amplitude on both circles**. Both the obscured interior and
 the exterior have value zero. If the diameters are equal, the two Cylinders
 cancel everywhere, including their boundaries.
@@ -100,11 +100,11 @@ this area.
 
 With $`\widehat f(f_x,f_y)=\iint f(x,y)e^{-2\pi\mathrm{i}(f_xx+f_yy)}\,dx\,dy`$,
 $\rho=\sqrt{f_x^2+f_y^2}$ and normalized
-$\operatorname{SOMB}(u)=2J_1(\pi u)/(\pi u)$, $\operatorname{SOMB}(0)=1$,
+$\mathrm{SOMB}(u)=2J_1(\pi u)/(\pi u)$, $\mathrm{SOMB}(0)=1$,
 
 $$\widehat f=A_0e^{-2\pi\mathrm{i}(f_xx_0+f_yy_0)}
-\left[\frac{\pi d_o^2}{4}\operatorname{SOMB}(d_o\rho)
--\frac{\pi d_i^2}{4}\operatorname{SOMB}(d_i\rho)\right].$$
+\left[\frac{\pi d_o^2}{4}\mathrm{SOMB}(d_o\rho)
+-\frac{\pi d_i^2}{4}\mathrm{SOMB}(d_i\rho)\right].$$
 
 The second term vanishes for zero inner diameter. At zero frequency the value
 is $A_0\mathcal A$. The translation factor changes phase while preserving magnitude. This is

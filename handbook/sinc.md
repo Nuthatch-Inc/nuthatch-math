@@ -78,20 +78,20 @@ console.table([0, 1, 2, 3, 4, 6, 7].map(x => ({
 ## Normalized and unnormalized arguments
 
 ```math
-\operatorname{sinc}_{N}(u)=\frac{\sin(\pi u)}{\pi u}
+\mathrm{sinc}_{N}(u)=\frac{\sin(\pi u)}{\pi u}
 \qquad\text{or}\qquad
-\operatorname{sinc}_{U}(u)=\frac{\sin(u)}{u}.
+\mathrm{sinc}_{U}(u)=\frac{\sin(u)}{u}.
 ```
 
 Both are defined to equal **1 at $u=0$**. The apparent division by zero is a removable singularity: the limit is 1. “Normalized” here refers to the factor of $\pi$ in the argument, **not** to unit peak, unit energy, or the FFT's normalization setting. Both conventions have the same peak when given the same amplitude.
 
-**Normalized is the initial default**, matching Roger Easton's Chapter 6, “SINC Function,” equation 6.28. This is the convention used in the imaging-science reference text. The unnormalized convention also appears in mathematics and physics. Neither is a different physical effect: $`\operatorname{sinc}_{U}(u)=\operatorname{sinc}_{N}(u/\pi)`$.
+**Normalized is the initial default**, matching Roger Easton's Chapter 6, “SINC Function,” equation 6.28. This is the convention used in the imaging-science reference text. The unnormalized convention also appears in mathematics and physics. Neither is a different physical effect: $`\mathrm{sinc}_{U}(u)=\mathrm{sinc}_{N}(u/\pi)`$.
 <!-- /shared -->
 
 <!-- shared:width -->
 ## Amplitude, center and width
 
-The function is $A_0\operatorname{sinc}((x-x_0)/b_0)$ using the chosen
+The function is $A_0\mathrm{sinc}((x-x_0)/b_0)$ using the chosen
 convention. A negative $A_0$ points the central lobe downward. The width
 parameter $b_0$ sets the horizontal scale.
 
@@ -120,16 +120,16 @@ F(\nu)=\int_{-\infty}^{\infty} f(x)e^{-\mathrm{i} 2\pi\nu x}\,dx.
 For normalized sinc,
 
 ```math
-F_N(\nu)=A_0|b_0|\,\operatorname{RECT}(b_0\nu)\,e^{-\mathrm{i} 2\pi\nu x_0}.
+F_N(\nu)=A_0|b_0|\,\mathrm{RECT}(b_0\nu)\,e^{-\mathrm{i} 2\pi\nu x_0}.
 ```
 
 For unnormalized sinc,
 
 ```math
-F_U(\nu)=A_0\pi|b_0|\,\operatorname{RECT}(\pi b_0\nu)\,e^{-\mathrm{i} 2\pi\nu x_0}.
+F_U(\nu)=A_0\pi|b_0|\,\mathrm{RECT}(\pi b_0\nu)\,e^{-\mathrm{i} 2\pi\nu x_0}.
 ```
 
-Here $\operatorname{RECT}(v)$ is 1 for $|v|<1/2$, 0 for $|v|>1/2$, and conventionally 1/2 at the boundaries. The exponential is the **translation phase**: moving the sinc changes the spectrum's phase, not its magnitude. This Fourier integral is understood in the usual improper/mean-square sense for sinc.
+Here $\mathrm{RECT}(v)$ is 1 for $|v|\lt1/2$, 0 for $|v|\gt1/2$, and conventionally 1/2 at the boundaries. The exponential is the **translation phase**: moving the sinc changes the spectrum's phase, not its magnitude. This Fourier integral is understood in the usual improper/mean-square sense for sinc.
 
 A sinc is the continuous impulse response of an ideal lowpass filter. Its passband gain equals its signed area: use $A_0=1/|b_0|$ for normalized sinc or $A_0=1/(\pi|b_0|)$ for unnormalized sinc to obtain unit passband gain.
 

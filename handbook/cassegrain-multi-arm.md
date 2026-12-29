@@ -7,7 +7,7 @@
 Radially arranged annular (Cassegrain) apertures; models sparse telescope arrays with central obscuration.
 
 ```math
-f(x,y)=A_0 \max_{k,n} \mathbf{1}_{d_{kn}\le r_o}\,\mathbf{1}_{r_i=0\;\mathrm{or}\;d_{kn}>r_i}
+f(x,y)=A_0 \max_{k,n} \mathbf{1}_{d_{kn}\le r_o}\,\mathbf{1}_{r_i=0\;\mathrm{or}\;d_{kn}\gt r_i}
 ```
 
 ## Parameters
@@ -90,10 +90,10 @@ $$d_{kn}=\sqrt{(x-x_{kn})^2+(y-y_{kn})^2}.$$
 
 ## Annular union
 
-For $0<r_i\le r_o$, the signal is
+For $0\lt r_i\le r_o$, the signal is
 
 ```math
-f(x,y)=A_0\max_{k,n}\mathbf{1}_{r_i<d_{kn}\le r_o}.
+f(x,y)=A_0\max_{k,n}\mathbf{1}_{r_i\lt d_{kn}\le r_o}.
 ```
 
 When $r_i=0$, omit the strict lower bound to fill each disk, including its center. Equal inner and outer radii give an empty aperture.

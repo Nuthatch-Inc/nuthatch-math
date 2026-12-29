@@ -7,7 +7,7 @@
 Finite-length spokes with fixed angular thickness. The ideal angular delta and unit-line-density ray distributions are different mathematical limits.
 
 $$
-f(r,\theta)=A_0\max_{0\le k<N}c_k(r,\theta),\quad 0.5\le r\le R
+f(r,\theta)=A_0\max_{0\le k\lt N}c_k(r,\theta),\quad 0.5\le r\le R
 $$
 
 ## Parameters
@@ -50,7 +50,7 @@ The angular distance is $\arctan(1/x)$ for positive $x$.
 At $x=3$ the angle is about 0.322 radians, outside the half-width
 of 0.25. At $x=4$ it is about 0.245 radians, just inside. The angle
 continues to decrease, but $(6,1)$ lies beyond the radial cutoff
-because $\sqrt{37}>6$.
+because $\sqrt{37}\gt6$.
 <!-- /shared -->
 
 ## Run the example
@@ -82,7 +82,7 @@ $0.5\le r\le R$ and $d_\theta\le\Delta\theta/2$, and zero otherwise.
 
 With smoothing enabled, angular distance is converted to arc distance
 $d=r d_\theta$ and half-width $w=r\Delta\theta/2$. Coverage is
-$1-\operatorname{smoothstep}(w-0.5,w+0.5,d)$, multiplied by $A_0$.
+$1-\mathrm{smoothstep}(w-0.5,w+0.5,d)$, multiplied by $A_0$.
 The center exclusion and radius cutoff remain. This rule smooths the edges by
 distance without integrating over a pixel. The generator does not apply delta normalization.
 In the sampled formula, $c_k$ is the coverage of spoke $k$ by that rule.
@@ -95,7 +95,7 @@ The signal is zero outside the stated radial interval.
 The **radial delta** (or **spoke**) is a delta function in the angular direction.
 
 $$
-f(r, \theta) = \delta_{2\pi}(\theta - \theta_0) \cdot 1[r],\qquad r>0
+f(r, \theta) = \delta_{2\pi}(\theta - \theta_0) \cdot 1[r],\qquad r\gt0
 $$
 
 The periodic delta selects the ray at angle $\theta_0$, including angles
@@ -106,7 +106,7 @@ that differ from $\theta_0$ by a whole number of turns.
 For a spoke along the positive $x$-axis ($\theta_0 = 0$),
 
 ```math
-\delta_{2\pi}(\theta) = r\,\delta(y)\,STEP(x),\qquad r>0
+\delta_{2\pi}(\theta) = r\,\delta(y)\,STEP(x),\qquad r\gt0
 ```
 
 Here $\delta_{2\pi}$ is the periodic angular delta. Near the positive x-axis,
@@ -124,7 +124,7 @@ For arbitrary $\theta_0$,
 
 ```math
 \delta_{2\pi}(\theta-\theta_0)=r\,\delta(x\sin\theta_0-y\cos\theta_0)
-\,STEP(x\cos\theta_0+y\sin\theta_0),\qquad r>0
+\,STEP(x\cos\theta_0+y\sin\theta_0),\qquad r\gt0
 ```
 
 ## Opposite Spokes
@@ -136,7 +136,7 @@ $$
 $$
 
 Dividing that angular sum by $r$ gives a unit-line-density Cartesian delta
-for $r>0$. The angular sum itself carries a radius-dependent line density.
+for $r\gt0$. The angular sum itself carries a radius-dependent line density.
 
 ## Sifting Property
 

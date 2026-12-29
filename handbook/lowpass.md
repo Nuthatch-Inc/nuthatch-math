@@ -9,7 +9,7 @@ Passes frequencies below the cutoff and attenuates frequencies above it.
 ```math
 H_{\text{LP}}[\xi] =
 \begin{cases}
-1 & \text{if } |\xi| \leq \xi_c \\ 0 & \text{if } |\xi| > \xi_c
+1 & \text{if } |\xi| \leq \xi_c \\ 0 & \text{if } |\xi| \gt \xi_c
 \end{cases}
 ```
 
@@ -81,7 +81,7 @@ console.table(Array.from(real, (value, n) => ({
 ## Filter responses
 
 Write $c$ for the cutoff. The rectangular shape passes $q\leq c$ and rejects
-$q>c$. At the boundary the gain is exactly 1.
+$q\gt c$. At the boundary the gain is exactly 1.
 
 ### Butterworth
 
@@ -104,7 +104,7 @@ It is not a full Gaussian centered at DC. For cosine, define the taper
 ```math
 C(q;c,\Delta)=\begin{cases}
 1 & q\leq c-\Delta/2,\\ \tfrac12\left[1+\cos\left(\pi\frac{q-c+\Delta/2}{\Delta}\right)\right]
-  & c-\Delta/2<q<c+\Delta/2,\\ 0 & q\geq c+\Delta/2.
+  & c-\Delta/2\lt q\lt c+\Delta/2,\\ 0 & q\geq c+\Delta/2.
 \end{cases}
 ```
 

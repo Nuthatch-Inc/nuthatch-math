@@ -21,7 +21,7 @@ and its angle from the positive real axis is the phase.
 
 ```math
 \begin{gathered}
-|z|=\sqrt{a^2+b^2}\\ \theta=\operatorname{atan2}(b,a)\\ z=|z|e^{\mathrm{i}\theta}
+|z|=\sqrt{a^2+b^2}\\ \theta=\mathrm{atan2}(b,a)\\ z=|z|e^{\mathrm{i}\theta}
 \end{gathered}
 ```
 <!-- /shared -->

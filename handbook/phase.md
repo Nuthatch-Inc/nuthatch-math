@@ -37,7 +37,7 @@ At position $x$, write $f[x]=a+\mathrm{i} b$. The imaginary part $b$
 comes first in the angle calculation.
 
 $$
-\phi[x] = \operatorname{atan2}(b,a)
+\phi[x] = \mathrm{atan2}(b,a)
 $$
 
 The `atan2` function correctly handles all quadrants, returning angles in $[-\pi, \pi]$. The endpoints describe the same direction along the negative real axis. At zero magnitude, phase is mathematically undefined. The operation returns zero for its wrapped phase.

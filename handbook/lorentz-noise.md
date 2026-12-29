@@ -77,7 +77,7 @@ $$
 p[n] = \frac{1}{\pi\gamma\left[1 + \left(\frac{n - x_0}{\gamma}\right)^2\right]}
 $$
 
-Here $x_0$ is the finite location (median and mode), and $\gamma>0$ is
+Here $x_0$ is the finite location (median and mode), and $\gamma\gt0$ is
 the scale or half-width at half-maximum. It is **not** a standard deviation.
 The formula integrates to one, as is also seen from its CDF:
 
@@ -110,7 +110,7 @@ These are **two-sided** tail probabilities. Distance is measured in the
 Gaussian’s standard deviation or the Cauchy’s scale, respectively; those are
 different parameters.
 
-| Distance | Gaussian: $P(\lvert X-\mu\rvert>k\sigma)$ | Cauchy: $P(\lvert X-x_0\rvert>k\gamma)$ |
+| Distance | Gaussian: $P(\lvert X-\mu\rvert\gt k\sigma)$ | Cauchy: $P(\lvert X-x_0\rvert\gt k\gamma)$ |
 | -------- | -------------------------------- | -------------------------------- |
 | $k=3$    | 0.270%                           | 20.483%                          |
 | $k=5$    | 0.0000573%                       | 12.567%                          |

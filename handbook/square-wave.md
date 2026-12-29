@@ -23,7 +23,7 @@ $$
 - The pattern repeats every $|X_0|$. Bias changes the lengths of the two lobes.
 - The output is $+A_0$, $-A_0$ or zero. A biased cosine of exactly zero gives zero.
 - Even function when centered at origin with zero phase ($x_0 = 0, \phi_0 = 0$).
-- Duty cycle controlled by bias $b$: $b=0$ gives 50%, $b>1$ or $b<-1$ gives 100% or 0%.
+- Duty cycle controlled by bias $b$: $b=0$ gives 50%, $b\gt1$ or $b\lt-1$ gives 100% or 0%.
 - At zero bias the Fourier series contains only odd harmonics of the fundamental frequency.
 
 ---
@@ -83,9 +83,9 @@ $$
 Then
 
 ```math
-f(x)=A_0\operatorname{sgn}[b+\cos\theta(x)]
+f(x)=A_0\mathrm{sgn}[b+\cos\theta(x)]
 =\begin{cases}
- A_0 & b+\cos\theta(x)>0,\\ 0 & b+\cos\theta(x)=0,\\ -A_0 & b+\cos\theta(x)<0.
+ A_0 & b+\cos\theta(x)\gt0,\\ 0 & b+\cos\theta(x)=0,\\ -A_0 & b+\cos\theta(x)\lt0.
 \end{cases}
 ```
 <!-- /shared -->
@@ -104,7 +104,7 @@ $$
 - At $b=1/2$, $D=2/3$; at $b=-1/2$, $D=1/3$.
 - At $b=1$, the output is $A_0$ except for isolated zeros at cosine minima.
 - At $b=-1$, the output is $-A_0$ except for isolated zeros at cosine maxima.
-- For $b>1$ or $b<-1$, the result is constant $A_0$ or $-A_0$, respectively.
+- For $b\gt1$ or $b\lt-1$, the result is constant $A_0$ or $-A_0$, respectively.
 
 Those isolated zeros do not change the continuous duty cycle, but a sampled
 plot can land on them. The mean over a period is $A_0(2D-1)$, and the
@@ -115,7 +115,7 @@ $4A_0^2D(1-D)$. Finite sampled statistics need not equal these integrals.
 <!-- shared:spectrum -->
 ## Fourier series
 
-For $-1<b<1$, the Fourier series in the phase variable is
+For $-1\lt b\lt1$, the Fourier series in the phase variable is
 
 $$
 f(x)=A_0(2D-1)+\frac{4A_0}{\pi}
@@ -133,7 +133,7 @@ This includes both center and phase shifts. At a jump, the series converges to
 the midpoint, zero, matching signum. At $b=\pm1$, the Fourier series represents
 the constant almost everywhere; it cannot encode an isolated changed point.
 
-For the centered, zero-phase, 50%-duty waveform with $X_0>0$, let
+For the centered, zero-phase, 50%-duty waveform with $X_0\gt0$, let
 $\xi_0=1/X_0$. Under the transform kernel $e^{-2\pi\mathrm{i}\xi x}$,
 
 ```math

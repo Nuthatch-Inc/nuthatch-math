@@ -100,8 +100,8 @@ $$m = \frac{A_0}{b}$$
 
 For a positive scale $b$, amplitude controls steepness and direction:
 
-- $A_0 > 0$: ascending line (positive slope)
-- $A_0 < 0$: descending line (negative slope)
+- $A_0 \gt 0$: ascending line (positive slope)
+- $A_0 \lt 0$: descending line (negative slope)
 - $|A_0|$ larger: steeper slope
 
 ### Center ($x_0$)
@@ -112,8 +112,8 @@ Shifts the line horizontally. For nonzero amplitude, the unique zero crossing oc
 
 Horizontal stretch factor:
 
-- $b > 0$: standard orientation
-- $b<0$: reverses the slope, equivalent to negating $A_0$ at the same scale magnitude
+- $b \gt 0$: standard orientation
+- $b\lt0$: reverses the slope, equivalent to negating $A_0$ at the same scale magnitude
 - $b=0$: undefined and rejected by the generator
 - $|b|$ larger: gentler slope for same $A_0$
 <!-- /shared -->

@@ -9,7 +9,7 @@ Passes frequencies above the cutoff and attenuates frequencies below it.
 ```math
 H_{\text{HP}}[\xi] =
 \begin{cases}
-0 & \text{if } |\xi| \leq \xi_c \\ 1 & \text{if } |\xi| > \xi_c
+0 & \text{if } |\xi| \leq \xi_c \\ 1 & \text{if } |\xi| \gt \xi_c
 \end{cases}
 ```
 
@@ -81,7 +81,7 @@ console.table(Array.from(real, (value, n) => ({
 ## Filter responses
 
 Write $c$ for the cutoff. The rectangular shape rejects $q\leq c$ and passes
-$q>c$. In particular, a bin exactly at the cutoff belongs to the lowpass side.
+$q\gt c$. In particular, a bin exactly at the cutoff belongs to the lowpass side.
 
 ### Butterworth
 

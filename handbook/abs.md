@@ -14,7 +14,7 @@ $$
 
 - **Non-negative components**: Real and imaginary parts are each nonnegative. Complex numbers themselves are not ordered.
 - **Idempotent**: Applying this component-wise operation twice gives the same result.
-- **Not linear**: $`\operatorname{abs}_c(f + g) \neq \operatorname{abs}_c(f) + \operatorname{abs}_c(g)`$ in general.
+- **Not linear**: $`\mathrm{abs}_c(f + g) \neq \mathrm{abs}_c(f) + \mathrm{abs}_c(g)`$ in general.
 - **Harmonics**: Componentwise rectification can introduce new frequencies.
 
 ---
@@ -32,7 +32,7 @@ Use this rule for each real or imaginary component $x$.
 
 ```math
 |x| = \begin{cases}
-x & \text{if } x \geq 0 \\ -x & \text{if } x < 0
+x & \text{if } x \geq 0 \\ -x & \text{if } x \lt 0
 \end{cases}
 ```
 

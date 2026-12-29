@@ -88,7 +88,7 @@ For a finite transform $F[k]=\frac{1}{d}\sum_{n=0}^{N-1}f[n]e^{-2\pi\mathrm{i} k
 the precise identity is
 
 ```math
-\operatorname{DFT}_d\{f^2\}[k]
+\mathrm{DFT}_d\{f^2\}[k]
 =\frac{d}{N}\sum_{m=0}^{N-1}F[m]F[(k-m)\bmod N].
 ```
 

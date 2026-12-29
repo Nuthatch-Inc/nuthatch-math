@@ -50,7 +50,7 @@ $$
 ```math
 \eta_H(f, T) =
 \begin{cases}
-f & |f| \geq T \\ 0 & |f| < T
+f & |f| \geq T \\ 0 & |f| \lt T
 \end{cases}
 ```
 

@@ -23,7 +23,7 @@ $$
 - Contains all harmonics (odd and even) with amplitudes $\propto 1/n$
 - A sawtooth includes even harmonics. A 50% duty cycle square wave has only odd harmonics.
 - Discontinuous: vertical jump at each period boundary
-- Use negative amplitude $A_0 < 0$ for descending (reverse) sawtooth
+- Use negative amplitude $A_0 \lt 0$ for descending (reverse) sawtooth
 
 ---
 

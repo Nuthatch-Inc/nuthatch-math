@@ -20,7 +20,7 @@ $$
 
 ## Properties
 
-- Zero-order at origin: $J_0[0] = 1$; higher orders: $J_n[0] = 0$ for $n > 0$
+- Zero-order at origin: $J_0[0] = 1$; higher orders: $J_n[0] = 0$ for $n \gt 0$
 - First zero of $J_0$: at argument $\approx 2.4048$
 - For fixed order and large positive $x$, $J_n[x] \approx \sqrt{\frac{2}{\pi x}} \cos\left[x - \frac{n\pi}{2} - \frac{\pi}{4}\right]$
 - Amplitude has power-law decay proportional to $x^{-1/2}$
@@ -123,12 +123,12 @@ J_{1/2}(u) = \sqrt{\frac{2}{\pi u}}\,\sin u.
 ## Fourier Transform
 
 Use the convention $`\hat f(\xi)=\int_{-\infty}^{\infty} f(x)e^{-2\pi\mathrm{i}\xi x}\,dx`$.
-For $a>0$, the continuous order-zero spectrum is **bandlimited**.
+For $a\gt0$, the continuous order-zero spectrum is **bandlimited**.
 
 ```math
 \mathcal{F}\{J_0(2\pi ax)\}(\xi)=
 \begin{cases}
-\dfrac{1}{\pi\sqrt{a^2-\xi^2}}, & |\xi|<a,\\ 0, & |\xi|>a.
+\dfrac{1}{\pi\sqrt{a^2-\xi^2}}, & |\xi|\lt a,\\ 0, & |\xi|\gt a.
 \end{cases}
 ```
 <!-- /shared -->
@@ -147,7 +147,7 @@ $$
 
 ## Recurrence Relations
 
-For $x>0$ the neighboring orders satisfy
+For $x\gt0$ the neighboring orders satisfy
 
 $$
 \frac{2n}{x} J_n[x] = J_{n-1}[x] + J_{n+1}[x]

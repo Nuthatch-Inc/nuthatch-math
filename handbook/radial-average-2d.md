@@ -29,7 +29,7 @@ Place a value of 4 at the center of a 3 × 3 array. Give its four nearest neighb
 | 0.5 | 1 | 4.000000 |
 | 1.5 | 8 | 1.500000 |
 
-Only the center lies in the interval $0\leq r<1$. The next bin includes the four neighbors at distance 1 and all four corners at distance $\sqrt{2}$. Their average is $(4\cdot2+4\cdot1)/8=1.5$. The midpoint 1.5 labels the interval even though no sample has exactly that radius.
+Only the center lies in the interval $0\leq r\lt1$. The next bin includes the four neighbors at distance 1 and all four corners at distance $\sqrt{2}$. Their average is $(4\cdot2+4\cdot1)/8=1.5$. The midpoint 1.5 labels the interval even though no sample has exactly that radius.
 <!-- /shared -->
 
 ## Run the calculation

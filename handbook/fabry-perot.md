@@ -66,7 +66,7 @@ console.table(points.map(([x, y]) => {
 <!-- shared:definition -->
 ## Formula
 
-For mirror **power** reflectance $0\le R<1$, the Airy transmission is
+For mirror **power** reflectance $0\le R\lt1$, the Airy transmission is
 
 $$I(\delta)=\frac{A_0}{1+F\sin^2(\delta/2)}
 =A_0\frac{(1-R)^2}{(1-R)^2+4R\sin^2(\delta/2)},\qquad

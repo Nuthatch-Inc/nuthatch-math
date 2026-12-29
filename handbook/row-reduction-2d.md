@@ -7,7 +7,7 @@
 Row reduction reveals the pivot columns of a matrix. For a system of equations, the reduced matrix shows which variables are free and whether a solution exists.
 
 $$
-\operatorname{rref}(A)
+\mathrm{rref}(A)
 $$
 
 ## Parameters

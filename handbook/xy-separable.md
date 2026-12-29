@@ -106,7 +106,7 @@ With the continuous kernel $\exp[-\mathrm{i}2\pi(\xi x+\eta y)]$,
 ```
 
 For example, a unit-height rectangle of positive widths $a,b$ transforms to
-$`ab\,\operatorname{sinc}(a\xi)\operatorname{sinc}(b\eta)`$ using normalized sinc.
+$`ab\,\mathrm{sinc}(a\xi)\mathrm{sinc}(b\eta)`$ using normalized sinc.
 The discrete transform of a sampled outer product also factors into the two
 1D DFTs with consistent normalization. Sampling and truncation mean that an FFT
 of a finite image need not equal the continuous formula at every bin.

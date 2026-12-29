@@ -104,7 +104,7 @@ I_{\min}=I_1+I_2-2\sqrt{I_1I_2}\gamma,\qquad
 I_{\max}=I_1+I_2+2\sqrt{I_1I_2}\gamma.
 $$
 
-For $I_1+I_2>0$, its fringe visibility is
+For $I_1+I_2\gt0$, its fringe visibility is
 
 $$
 V=\frac{I_{\max}-I_{\min}}{I_{\max}+I_{\min}}

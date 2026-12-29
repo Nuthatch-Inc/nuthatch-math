@@ -99,7 +99,7 @@ likely values 0 and 2 also have mean and variance 1.
 
 ## Applications
 
-For Poisson photon counts, the ratio of expected count to its standard deviation is $\lambda/\sqrt{\lambda}=\sqrt{\lambda}$ when $\lambda>0$. Also models radioactive decay, customer arrivals, and rare events occurring at a constant rate.
+For Poisson photon counts, the ratio of expected count to its standard deviation is $\lambda/\sqrt{\lambda}=\sqrt{\lambda}$ when $\lambda\gt0$. Also models radioactive decay, customer arrivals, and rare events occurring at a constant rate.
 
 ## Relationship to Binomial
 

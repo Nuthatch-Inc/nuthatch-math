@@ -7,7 +7,7 @@
 Gaussian-smoothed tilted edge for exploring edge-spread functions and directional MTF.
 
 ```math
-E(x, y) = \tfrac{1}{2}\left[1 + C\,\operatorname{erf}\!\left(\frac{(x-x_0)\cos\theta + (y-y_0)\sin\theta - d}{\sqrt{2}\,\sigma}\right)\right]
+E(x, y) = \tfrac{1}{2}\left[1 + C\,\mathrm{erf}\!\left(\frac{(x-x_0)\cos\theta + (y-y_0)\sin\theta - d}{\sqrt{2}\,\sigma}\right)\right]
 ```
 
 ## Parameters
@@ -95,7 +95,7 @@ For contrast $C$ between $-1$ and $1$ and a positive blur width $\sigma$
 in pixels, the intensity is
 
 ```math
-E(x,y)=\frac12\left[1+C\,\operatorname{erf}
+E(x,y)=\frac12\left[1+C\,\mathrm{erf}
 \left(\frac{u}{\sqrt{2}\,\sigma}\right)\right].
 ```
 
@@ -136,7 +136,7 @@ function** (MTF) in the direction of the normal. For the ideal Gaussian
 blur and frequency $f$ in cycles per pixel,
 
 $$
-\operatorname{MTF}(f)=\exp(-2\pi^2\sigma^2 f^2).
+\mathrm{MTF}(f)=\exp(-2\pi^2\sigma^2 f^2).
 $$
 
 Increasing the blur reduces the contrast of fine detail. The Gaussian

@@ -88,7 +88,7 @@ console.table(Array.from(real, (value, n) => ({
 <!-- shared:butterworth -->
 ## Butterworth bandpass response
 
-For order $n$, $0<a<b$ and $q>0$, the gain is
+For order $n$, $0\lt a\lt b$ and $q\gt0$, the gain is
 
 $$B(q)=\frac{1}{\sqrt{1+\left|\frac{q^2-ab}{(b-a)q}\right|^{2n}}},
 \qquad B(0)=0.$$

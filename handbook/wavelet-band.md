@@ -29,7 +29,7 @@ Define the successive edges by $b_m=N/(2r^m)$.
 
 With $N$ samples, the first outer edge is $N/2$. Each step divides the
 previous edge by the same ratio $r$. At level $m$, **Band** keeps the
-Fourier bins with $b_m<|k|\le b_{m-1}$ and sets the others to zero.
+Fourier bins with $b_m\lt|k|\le b_{m-1}$ and sets the others to zero.
 
 The default ratio of 2 spans one octave per step. A bin on a shared
 edge belongs to the lower-frequency

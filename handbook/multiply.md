@@ -106,7 +106,7 @@ For an $N$-sample FFT, the corresponding convolution is **circular**, and its
 scale depends on normalization. If the forward FFT divides its sum by $d$, then
 
 ```math
-\operatorname{FFT}_d(fg)[k]
+\mathrm{FFT}_d(fg)[k]
 =\frac{d}{N}\sum_{m=0}^{N-1} F_d[m]G_d[(k-m)\bmod N].
 ```
 

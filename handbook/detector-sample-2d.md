@@ -7,7 +7,7 @@
 Detector Sampling models how a detector records an already sampled image. The model can include the pixel aperture, quantization and Gaussian read noise.
 
 ```math
-g=Q_B\!\left(\mathcal F^{-1}\!\left[H_{\mathrm{pix}}\,\mathcal F(\operatorname{Re}f)\right]\right)+\sigma Z
+g=Q_B\!\left(\mathcal F^{-1}\!\left[H_{\mathrm{pix}}\,\mathcal F(\mathrm{Re}\,f)\right]\right)+\sigma Z
 ```
 
 ## Parameters

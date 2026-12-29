@@ -169,7 +169,7 @@ For $N=1$, the generator evaluates the centered Haar wavelet directly:
 ```math
 \widetilde{\psi}_{\text{db}1}(t)=
 \begin{cases}
-1,&-1/2\le t<0,\\ -1,&0\le t<1/2,\\ 0,&\text{otherwise}.
+1,&-1/2\le t\lt0,\\ -1,&0\le t\lt1/2,\\ 0,&\text{otherwise}.
 \end{cases}
 ```
 

@@ -75,7 +75,7 @@ Here $x,y,x_0,y_0$ are pixel coordinates. The pitch $\Delta x$ converts them to 
 ## Key Properties
 
 - **Quadratic phase.** The phase is proportional to squared radius. On a normalized circular pupil it corresponds to Zernike defocus plus a constant phase (piston). The mask is the complex exponential of this phase multiplied by $\mathrm{i}$.
-- **Sign convention.** With time dependence $e^{-\mathrm{i}\omega t}$, $f > 0$ converges (phase decreases outward) and $f < 0$ diverges. Changing the sign of $f$ conjugates the mask. The forward carrier has phase factor $e^{\mathrm{i} kz}$.
+- **Sign convention.** With time dependence $e^{-\mathrm{i}\omega t}$, $f \gt 0$ converges (phase decreases outward) and $f \lt 0$ diverges. Changing the sign of $f$ conjugates the mask. The forward carrier has phase factor $e^{\mathrm{i} kz}$.
 <!-- /shared -->
 
 <!-- shared:reference -->

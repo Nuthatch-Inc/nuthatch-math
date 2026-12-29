@@ -7,7 +7,7 @@
 Simplest wavelet; piecewise constant step function for multi-resolution analysis
 
 ```math
-\psi(x) = A_0 \cdot \begin{cases} 1 & x_0 \leq x < x_0 + W/2 \\ -1 & x_0 + W/2 \leq x < x_0 + W \\ 0 & \text{otherwise} \end{cases}
+\psi(x) = A_0 \cdot \begin{cases} 1 & x_0 \leq x \lt x_0 + W/2 \\ -1 & x_0 + W/2 \leq x \lt x_0 + W \\ 0 & \text{otherwise} \end{cases}
 ```
 
 ## Parameters
@@ -65,7 +65,7 @@ console.table([0, 1, 2, 3, 4, 5, 6].map(x => ({
 
 ```math
 \psi(x) = A_0 \cdot \begin{cases}
-1 & x_0 \leq x < x_0 + \frac{W}{2} \\ -1 & x_0 + \frac{W}{2} \leq x < x_0 + W \\ 0 & \text{otherwise}
+1 & x_0 \leq x \lt x_0 + \frac{W}{2} \\ -1 & x_0 + \frac{W}{2} \leq x \lt x_0 + W \\ 0 & \text{otherwise}
 \end{cases}
 ```
 
@@ -85,7 +85,7 @@ The unit Haar wavelet takes the values +1 and −1 on adjacent half-intervals an
 The Haar scaling function (father wavelet) is simply a box:
 
 ```math
-\phi(x) = \begin{cases} 1 & 0 \leq x < 1 \\ 0 & \text{otherwise} \end{cases}
+\phi(x) = \begin{cases} 1 & 0 \leq x \lt 1 \\ 0 & \text{otherwise} \end{cases}
 ```
 <!-- /shared -->
 

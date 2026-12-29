@@ -104,7 +104,7 @@ you handle the ends of the signal can also affect the result.
 - **Zero mean**: $`\int \psi(x) \, dx = 0`$ ✓
 - **Admissibility**: Satisfies the wavelet admissibility condition
 - **Vanishing moments**: Two vanishing moments (smooth polynomials up to degree 1 are invisible)
-- **Rapid decay**: Infinite support, with most energy within $|x-x_0|<3\sigma$
+- **Rapid decay**: Infinite support, with most energy within $|x-x_0|\lt3\sigma$
 
 ## Applications
 

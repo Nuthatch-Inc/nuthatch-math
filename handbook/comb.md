@@ -7,7 +7,7 @@
 Equally spaced samples of amplitude $A_0$, drawn as arrows. The ideal continuous counterpart is a normalized Dirac comb.
 
 $$
-\frac{A_0}{b_0}\operatorname{COMB}\left[\frac{x-x_0}{b_0}\right] = A_0\sum_{k\in\mathbb Z}\delta(x-x_0-kb_0),\quad b_0>0
+\frac{A_0}{b_0}\mathrm{COMB}\left[\frac{x-x_0}{b_0}\right] = A_0\sum_{k\in\mathbb Z}\delta(x-x_0-kb_0),\quad b_0\gt0
 $$
 
 ## Parameters
@@ -95,7 +95,7 @@ $$
 <!-- shared:sampling -->
 ## Sampling Property
 
-For $b_0>0$, multiplying a function by a normalized COMB samples it at regular intervals:
+For $b_0\gt0$, multiplying a function by a normalized COMB samples it at regular intervals:
 
 $$
 f[x] \cdot \frac{1}{b_0} \text{COMB}\left[\frac{x}{b_0}\right] = \sum_{n=-\infty}^{+\infty} f[n \cdot b_0] \cdot \delta[x - n \cdot b_0]
@@ -105,7 +105,7 @@ The result is a set of weighted delta functions where each weight equals the fun
 
 ## Key Properties
 
-For $b_0>0$, the COMB function has **infinite support** and is **periodic** with period $b_0$. It has **even symmetry** about its center. The normalized form $(A_0/b_0)\operatorname{COMB}[(x-x_0)/b_0]$ has one impulse of weight $A_0$ per period.
+For $b_0\gt0$, the COMB function has **infinite support** and is **periodic** with period $b_0$. It has **even symmetry** about its center. The normalized form $(A_0/b_0)\mathrm{COMB}[(x-x_0)/b_0]$ has one impulse of weight $A_0$ per period.
 
 The **scaling property** of the COMB is subtle: $\text{COMB}[x/b] = |b| \sum_{n=-\infty}^{+\infty} \delta[x - nb]$. Compressing the argument spreads out the deltas (larger spacing) and scales their amplitudes by $|b|$.
 <!-- /shared -->
@@ -125,7 +125,7 @@ With scaling, a COMB with spacing $b_0$ transforms to a COMB with spacing $1/b_0
 \mathcal{F}\left\{ \text{COMB}\left[\frac{x}{b_0}\right] \right\} = |b_0| \cdot \text{COMB}[b_0 \xi]
 ```
 
-For $b_0>0$, the normalized, translated comb with impulse weight $A_0$ has transform
+For $b_0\gt0$, the normalized, translated comb with impulse weight $A_0$ has transform
 
 ```math
 \mathcal F\left\{A_0\sum_k\delta(x-x_0-kb_0)\right\}

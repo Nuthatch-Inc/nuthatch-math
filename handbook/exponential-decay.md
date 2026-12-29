@@ -78,7 +78,7 @@ $$
 f(r) = A_0 \exp\left[-\frac{r}{\tau}\right],\qquad r=\sqrt{(x-x_0)^2+(y-y_0)^2}
 $$
 
-Here $\tau>0$ is the decay length (distance at which the value drops to $1/e$
+Here $\tau\gt0$ is the decay length (distance at which the value drops to $1/e$
 of the center value). The following symmetry/transform formulas use center zero.
 <!-- /shared -->
 

@@ -68,6 +68,24 @@ test('local article links resolve within the standalone library', () => {
   }
 })
 
+test('equations avoid markup that GitHub loses or rejects', () => {
+  for (const name of topics) {
+    // Skip programs and text diagrams. GitHub typesets fenced math and
+    // inline math in backticks without interpreting the TeX as Markdown.
+    const expressions = /^```math\n([\s\S]+?)\n```$|^```[^\n]*\n[\s\S]*?^```$|\$\$([\s\S]+?)\$\$|\$([^$]+)\$/gm
+    for (const [, fenced, display, inline] of read(name).matchAll(expressions)) {
+      const tex = fenced ?? display ?? inline
+      if (tex === undefined) continue
+      assert.doesNotMatch(tex, /\\operatorname\b|[<>]/, name + ': use \\mathrm, \\lt and \\gt in math')
+      if (fenced !== undefined) {
+        assert.doesNotMatch(tex, /\\\\[ \t]*\n/, name + ': keep the next matrix row on the same line as the row break')
+      } else if (!inline?.startsWith('`')) {
+        assert.doesNotMatch(tex, /\\[^\w\s]|\]\(|\*|\}_/, name + ': protect the formula from Markdown')
+      }
+    }
+  }
+})
+
 for (const name of topics) {
   test(name + ' reproduces its published table', () => {
     const article = read(name)

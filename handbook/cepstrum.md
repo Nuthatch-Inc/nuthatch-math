@@ -7,7 +7,7 @@
 A cepstrum can help you spot an echo. An echo introduces a repeating pattern in the spectrum. Taking the logarithm of the spectral magnitude and then computing its inverse Fourier transform can reveal a peak at the echo delay. The complex cepstrum also uses the unwrapped phase.
 
 ```math
-c[n] = \operatorname{IDFT}\left\{\ln\max\!\left(|F[k]|,10^{-10}\right)\right\}
+c[n] = \mathrm{IDFT}\left\{\ln\max\!\left(|F[k]|,10^{-10}\right)\right\}
 ```
 
 ## Parameters

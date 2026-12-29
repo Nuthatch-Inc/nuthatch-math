@@ -7,7 +7,7 @@
 Complex sinc envelope with a sinusoidal carrier and a rectangular continuous spectrum. Its real component has two symmetric frequency bands.
 
 ```math
-A_0 \sqrt{B}\,\operatorname{sinc}\!\left(B\frac{x-x_0}{\sigma}\right)e^{\mathrm{i} 2\pi f_c (x-x_0)/\sigma}
+A_0 \sqrt{B}\,\mathrm{sinc}\!\left(B\frac{x-x_0}{\sigma}\right)e^{\mathrm{i} 2\pi f_c (x-x_0)/\sigma}
 ```
 
 ## Parameters
@@ -27,7 +27,7 @@ A_0 \sqrt{B}\,\operatorname{sinc}\!\left(B\frac{x-x_0}{\sigma}\right)e^{\mathrm{
 
 Use amplitude 2, center 0, scale 1, bandwidth $B=1/4$ and
 carrier frequency $f_c=1/4$ cycle per unit. The envelope is
-$\operatorname{sinc}(x/4)$ because $2\sqrt{1/4}=1$.
+$\mathrm{sinc}(x/4)$ because $2\sqrt{1/4}=1$.
 The carrier advances a quarter turn per sample.
 
 | Position | Real | Imaginary |
@@ -69,8 +69,8 @@ console.table([-1, 0, 1, 2, 3, 4].map(x => ({
 Let $t=(x-x_0)/\sigma$. The generator uses the complex Shannon family
 
 ```math
-\psi(x)=A_0\sqrt{B}\,\operatorname{sinc}(Bt)e^{\mathrm{i} 2\pi f_c t},
-\qquad \operatorname{sinc}(u)=\frac{\sin(\pi u)}{\pi u},\quad \operatorname{sinc}(0)=1.
+\psi(x)=A_0\sqrt{B}\,\mathrm{sinc}(Bt)e^{\mathrm{i} 2\pi f_c t},
+\qquad \mathrm{sinc}(u)=\frac{\sin(\pi u)}{\pi u},\quad \mathrm{sinc}(0)=1.
 ```
 
 This is the bandwidth/carrier convention described by
@@ -80,7 +80,7 @@ The sinc inside this wavelet is always normalized; the convention chosen for a s
 The complex profile retains both the cosine and sine components. Its real part is
 
 ```math
-\operatorname{Re}\psi(x)=A_0\sqrt{B}\,\operatorname{sinc}(Bt)\cos(2\pi f_c t).
+\mathrm{Re}\psi(x)=A_0\sqrt{B}\,\mathrm{sinc}(Bt)\cos(2\pi f_c t).
 ```
 
 At the center, the real value is $A_0\sqrt{B}$ and the imaginary value is zero.
@@ -97,7 +97,7 @@ normalization. For unit complex energy, choose $|A_0|=1/\sqrt{|\sigma|}$.
 When the two real-component bands do not overlap, the real component has half
 that energy. Zero amplitude gives the zero signal.
 
-For an admissible bandpass wavelet, choose $|f_c|>B/2$ so that the spectrum stays
+For an admissible bandpass wavelet, choose $|f_c|\gt B/2$ so that the spectrum stays
 away from zero frequency. Other positive-bandwidth choices still define valid
 signals, but can include DC and need not be admissible wavelets.
 <!-- /shared -->
@@ -109,7 +109,7 @@ Using $`\widehat\psi(\nu)=\int\psi(x)e^{-\mathrm{i} 2\pi\nu x}\,dx`$,
 
 ```math
 \widehat\psi(\nu)=\frac{A_0|\sigma|}{\sqrt{B}}e^{-\mathrm{i} 2\pi\nu x_0}
-\operatorname{RECT}\!\left(\frac{\sigma\nu-f_c}{B}\right).
+\mathrm{RECT}\!\left(\frac{\sigma\nu-f_c}{B}\right).
 ```
 
 The complex signal has one band centered at $f_c/\sigma$, with full width
@@ -118,8 +118,8 @@ For the real component, the transform is instead
 
 ```math
 \frac{A_0|\sigma|}{2\sqrt{B}}e^{-\mathrm{i} 2\pi\nu x_0}
-\left[\operatorname{RECT}\!\left(\frac{\sigma\nu-f_c}{B}\right)
-+\operatorname{RECT}\!\left(\frac{\sigma\nu+f_c}{B}\right)\right].
+\left[\mathrm{RECT}\!\left(\frac{\sigma\nu-f_c}{B}\right)
++\mathrm{RECT}\!\left(\frac{\sigma\nu+f_c}{B}\right)\right].
 ```
 
 The two bands add where they overlap. RECT takes half its interior value at
@@ -136,7 +136,7 @@ Fourier transforms of each other.
 
 A finite sampled window truncates the sinc tails. Its FFT can show leakage
 near the band edges. With sample spacing
-$\Delta x$, keep $(|f_c|+B/2)/|\sigma|<1/(2\Delta x)$ to avoid aliasing the ideal
+$\Delta x$, keep $(|f_c|+B/2)/|\sigma|\lt1/(2\Delta x)$ to avoid aliasing the ideal
 bands. A sampled center or sinc zero is represented only when it lies on the grid.
 The generator does not automatically antialias or renormalize a truncated window.
 <!-- /shared -->

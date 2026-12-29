@@ -9,7 +9,7 @@ A 2D highpass filter attenuates low spatial frequencies and passes higher ones. 
 ```math
 H_{\text{HP}}^{2D}(u,v) =
 \begin{cases}
-0 & \text{if } r \leq r_c \\ 1 & \text{if } r > r_c
+0 & \text{if } r \leq r_c \\ 1 & \text{if } r \gt r_c
 \end{cases}
 ```
 
@@ -49,13 +49,13 @@ rolloff setting by the image width $W$ to convert it to bins.
 ## Filter responses
 
 Write $c$ for the cutoff in bins. The rectangular shape rejects $q\leq c$ and passes
-$q>c$. In particular, a bin exactly at the cutoff belongs to the lowpass side.
+$q\gt c$. In particular, a bin exactly at the cutoff belongs to the lowpass side.
 <!-- /shared -->
 
 <!-- shared:butterworth -->
 ### Butterworth
 
-For order $n$ and $q>0$, use
+For order $n$ and $q\gt0$, use
 
 $$H(q)=\frac{1}{\sqrt{1+(c/q)^{2n}}},\qquad H(0)=0.$$
 

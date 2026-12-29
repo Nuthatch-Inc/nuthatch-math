@@ -9,7 +9,7 @@ A 2D lowpass filter passes low spatial frequencies and attenuates higher ones. I
 ```math
 H_{\text{LP}}^{2D}(u,v) =
 \begin{cases}
-1 & \text{if } r \leq r_c \\ 0 & \text{if } r > r_c
+1 & \text{if } r \leq r_c \\ 0 & \text{if } r \gt r_c
 \end{cases}
 ```
 
@@ -49,7 +49,7 @@ rolloff setting by the image width $W$ to convert it to bins.
 ## Filter responses
 
 Write $c$ for the cutoff in bins. The rectangular shape passes $q\leq c$ and rejects
-$q>c$. At the boundary the gain is exactly 1.
+$q\gt c$. At the boundary the gain is exactly 1.
 <!-- /shared -->
 
 <!-- shared:example -->
@@ -71,7 +71,7 @@ Compare the signed horizontal and vertical indices $U,V$ below.
 The bins $(2,0)$ and $(0,-2)$ both pass. The first represents two
 cycles across eight columns. The second represents two cycles across
 just four rows. The diagonal bin $(2,1)$ lies beyond the cutoff
-because $\sqrt{5}>2$.
+because $\sqrt{5}\gt2$.
 <!-- /shared -->
 
 ## Calculate gains at six bins

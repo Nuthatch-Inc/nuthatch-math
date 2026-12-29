@@ -52,7 +52,7 @@ pixel itself. The two rectangles overlap, so subtract the overlap once.
 
 $$F(x,y) = f(x,y) + F(x-1,y) + F(x,y-1) - F(x-1,y-1)$$
 
-Use $F(x,y) = 0$ for $x < 0$ or $y < 0$, outside the starting edges.
+Use $F(x,y) = 0$ for $x \lt 0$ or $y \lt 0$, outside the starting edges.
 
 The operation first sums along each row. It then sums those results up each column.
 

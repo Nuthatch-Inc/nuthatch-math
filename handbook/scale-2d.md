@@ -82,8 +82,8 @@ Both the real and imaginary channels are multiplied by the same factor.
 | $1$ | The value stays the same. |
 | $-1$ | Both parts change sign. |
 | $0$ | The pixel becomes zero. |
-| $c > 1$ | The magnitude of a nonzero value increases. |
-| $0 < c < 1$ | The magnitude of a nonzero value decreases. |
+| $c \gt 1$ | The magnitude of a nonzero value increases. |
+| $0 \lt c \lt 1$ | The magnitude of a nonzero value decreases. |
 
 ## Implementation Notes
 

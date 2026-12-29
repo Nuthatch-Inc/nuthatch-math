@@ -7,7 +7,7 @@
 Two-dimensional cosine-plus-sine transform, with unitary normalization by default.
 
 ```math
-H[u,v]=\frac{1}{d}\sum_{x=0}^{N_x-1}\sum_{y=0}^{N_y-1} f[x,y]\operatorname{cas}\!\left(2\pi\left(\frac{ux}{N_x}+\frac{vy}{N_y}\right)\right)
+H[u,v]=\frac{1}{d}\sum_{x=0}^{N_x-1}\sum_{y=0}^{N_y-1} f[x,y]\mathrm{cas}\!\left(2\pi\left(\frac{ux}{N_x}+\frac{vy}{N_y}\right)\right)
 ```
 
 ## Parameters
@@ -28,17 +28,17 @@ H[u,v]=\frac{1}{d}\sum_{x=0}^{N_x-1}\sum_{y=0}^{N_y-1} f[x,y]\operatorname{cas}\
 ## Definition
 
 ```math
-H[u,v]=\frac{1}{d}\sum_{x=0}^{N_x-1}\sum_{y=0}^{N_y-1} f[x,y]\operatorname{cas}\!\left(2\pi\left(\frac{ux}{N_x}+\frac{vy}{N_y}\right)\right).
+H[u,v]=\frac{1}{d}\sum_{x=0}^{N_x-1}\sum_{y=0}^{N_y-1} f[x,y]\mathrm{cas}\!\left(2\pi\left(\frac{ux}{N_x}+\frac{vy}{N_y}\right)\right).
 ```
 
 Here $N_x$ counts columns, $N_y$ counts rows, and
-$\operatorname{cas}(\theta)=\cos\theta+\sin\theta$. The horizontal and
+$\mathrm{cas}(\theta)=\cos\theta+\sin\theta$. The horizontal and
 vertical phases are added before evaluating this function. Applying 1D
 Hartley transforms along successive axes instead multiplies two CAS kernels
 and gives a different transform.
 
 Let $\mathcal H_d$ denote this two-dimensional CAS sum divided by $d$.
-For real input, $H=\operatorname{Re}F-\operatorname{Im}F$ when the FFT
+For real input, $`H=\mathrm{Re}\,F-\mathrm{Im}\,F`$ when the FFT
 uses the same divisor. For complex input $f=a+\mathrm{i} b$, Chirplet
 transforms both parts separately and returns
 $\mathcal H_d a+\mathrm{i}\mathcal H_d b$.
@@ -56,7 +56,7 @@ Place a unit impulse at $(1,1)$ on a 4 × 4 grid with its origin at the upper le
 | 2 | 0.250000 | 0.250000 |
 | 3 | -0.250000 | 0.250000 |
 
-At $k=1$, $\operatorname{cas}(\pi)=-1$, but $\operatorname{cas}(\pi/2)$ is 1 on each axis. The unitary normalization divides both results by 4. Taking two successive 1D Hartley transforms would give the wrong sign in this bin.
+At $k=1$, $\mathrm{cas}(\pi)=-1$, but $\mathrm{cas}(\pi/2)$ is 1 on each axis. The unitary normalization divides both results by 4. Taking two successive 1D Hartley transforms would give the wrong sign in this bin.
 <!-- /shared -->
 
 ## Run the calculation

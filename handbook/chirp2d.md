@@ -146,14 +146,14 @@ For nonzero $\alpha$, with continuous kernel $e^{-2\pi\mathrm{i} x\xi}$,
 
 ```math
 \mathcal F\{e^{\mathrm{i}\pi\alpha x^2}\}
-=\frac{e^{\mathrm{i}\,\operatorname{sgn}(\alpha)\pi/4}}{\sqrt{|\alpha|}}
+=\frac{e^{\mathrm{i}\,\mathrm{sgn}(\alpha)\pi/4}}{\sqrt{|\alpha|}}
  e^{-\mathrm{i}\pi\xi^2/\alpha}.
 ```
 
 For the unshifted, unrotated 2D complex chirp with both rates nonzero,
 
 ```math
-F(\xi,\eta)=\frac{A_0e^{\mathrm{i}\pi[\operatorname{sgn}(\alpha_x)+\operatorname{sgn}(\alpha_y)]/4}}
+F(\xi,\eta)=\frac{A_0e^{\mathrm{i}\pi[\mathrm{sgn}(\alpha_x)+\mathrm{sgn}(\alpha_y)]/4}}
 {\sqrt{|\alpha_x\alpha_y|}}
 \exp\!\left[-\mathrm{i}\pi\left(\frac{\xi^2}{\alpha_x}+\frac{\eta^2}{\alpha_y}\right)\right].
 ```

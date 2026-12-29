@@ -21,8 +21,8 @@ $$
 
 - A nonzero amplitude gives infinite support
 - Always even symmetry about $x_0$ (regardless of exponent)
-- Always non-negative when $A_0 > 0$
-- For $n>0$, center value is zero: a minimum for positive amplitude, maximum for negative
+- Always non-negative when $A_0 \gt 0$
+- For $n\gt0$, center value is zero: a minimum for positive amplitude, maximum for negative
 - $n=0$: constant $A_0$, including at the center
 - $n=1$: V-shape (absolute value)
 - $n=2$: parabola (same as regular monomial)
@@ -92,7 +92,7 @@ The function is normalized so that $f(x_0 \pm b) = A_0$.
 | -------- | ------------------------- | ------------------------- |
 | Symmetry | Depends on $n$            | Always even               |
 | Sign     | Changes sign across the center for odd $n$ and nonzero $A_0$ | Follows the sign of $A_0$ wherever the value is nonzero |
-| At $x_0$, $n>0$ | Zero                | Zero                      |
+| At $x_0$, $n\gt0$ | Zero                | Zero                      |
 
 At $n=0$, both functions are constant $A_0$, including at the center.
 
@@ -118,7 +118,7 @@ Raising the exponent from 2 to 4 brings the curve closer to zero near the
 center. Halfway from $x_0$ to $x_0+b$, the value drops from $A_0/4$ to
 $A_0/16$ for positive amplitude. Both curves reach $A_0$ at $x_0+b$,
 where the fourth power has twice the slope of the quadratic. Beyond one
-scale length, $|x-x_0|>|b|$, the magnitude grows without bound as $n$
+scale length, $|x-x_0|\gt|b|$, the magnitude grows without bound as $n$
 increases for any nonzero amplitude.
 
 ### Even Exponents Are Smooth

@@ -7,7 +7,7 @@
 Unwrap with Coherence uses a second image to describe the reliability of the phase measurements. This information helps the unwrapping algorithm decide where to add or subtract whole turns.
 
 $$
-\phi = \operatorname{UW}(\arg f,g)
+\phi = \mathrm{UW}(\arg f,g)
 $$
 
 ## Parameters

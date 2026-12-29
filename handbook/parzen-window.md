@@ -78,8 +78,8 @@ For normalized argument $u = (x - x_0) / b$:
 ```math
 \mathrm{PARZ}[u] = \begin{cases}
 1 - 6u^2 + 6|u|^3 & |u| \leq \frac{1}{2} \\[4pt]
-2(1 - |u|)^3 & \frac{1}{2} < |u| \leq 1 \\[4pt]
-0 & |u| > 1
+2(1 - |u|)^3 & \frac{1}{2} \lt |u| \leq 1 \\[4pt]
+0 & |u| \gt 1
 \end{cases}
 ```
 
@@ -92,7 +92,7 @@ The Parzen window consists of two regions:
 A polynomial that's flat at the center with quadratic and cubic terms:
 $$w = 1 - 6u^2 + 6|u|^3$$
 
-### Outer Region ($0.5 < |u| \leq 1$)
+### Outer Region ($0.5 \lt |u| \leq 1$)
 
 A cubic that smoothly approaches zero:
 $$w = 2(1 - |u|)^3$$
@@ -182,7 +182,7 @@ $e^{-\mathrm{i} 2\pi\nu x}$ and normalized sinc, the exact continuous transform 
 
 ```math
 W(\nu)=\frac{3A_0L}{8}e^{-\mathrm{i} 2\pi\nu x_0}
-\operatorname{sinc}^4\!\left(\frac{L\nu}{4}\right).
+\mathrm{sinc}^4\!\left(\frac{L\nu}{4}\right).
 ```
 
 The sinc fourth power follows from the four-rectangle convolution above;

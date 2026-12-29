@@ -9,7 +9,7 @@ Threshold compares individual components or the magnitude of a complex value wit
 ```math
 T(v, t) =
 \begin{cases}
-1 & \text{if } |v| \geq t \\ 0 & \text{if } |v| < t
+1 & \text{if } |v| \geq t \\ 0 & \text{if } |v| \lt t
 \end{cases}
 ```
 
@@ -66,7 +66,7 @@ f & \text{test passes} \\ 0 & \text{test fails}
 ## Does a sample exactly at the cutoff pass?
 
 Compare signed real components with $t=2$, leaving absolute value
-off. A normal test passes $f\geq2$. Its inverse passes $f<2$. Compare
+off. A normal test passes $f\geq2$. Its inverse passes $f\lt2$. Compare
 both binary masks with the to-zero result for the normal test.
 
 | Input | Binary | Inverted | Kept |

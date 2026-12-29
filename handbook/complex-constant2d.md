@@ -18,7 +18,7 @@ $$
 ## Properties
 
 - Constant magnitude: $|f| = \sqrt{A_0^2 + A_1^2}$ everywhere
-- Constant phase: $\angle f = \operatorname{atan2}(A_1,A_0)$ for a nonzero constant
+- Constant phase: $\angle f = \mathrm{atan2}(A_1,A_0)$ for a nonzero constant
 - Invariant to translations, rotations, and scalings
 - Fourier transform: complex delta at origin
 
@@ -80,7 +80,7 @@ The complex constant produces a uniform complex value at every coordinate $(x, y
 ## Magnitude and Phase
 
 $$
-|f| = \sqrt{A_0^2 + A_1^2}, \quad \angle f = \operatorname{atan2}(A_1,A_0)
+|f| = \sqrt{A_0^2 + A_1^2}, \quad \angle f = \mathrm{atan2}(A_1,A_0)
 $$
 
 For a nonzero constant, magnitude and phase are constant across the entire domain. The two-argument

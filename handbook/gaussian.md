@@ -109,7 +109,7 @@ also lets us evaluate the formula at negative coordinates for real exponents
 from 1 to 1000.
 
 - At $n=1$ the curve has a cusp at the center and decays exponentially on each side.
-- For $1<n<2$ the first derivative is continuous at the center, but the second derivative becomes unbounded nearby.
+- For $1\lt n\lt2$ the first derivative is continuous at the center, but the second derivative becomes unbounded nearby.
 - At $n=2$ the curve is Gaussian.
 - Above 2 the center flattens and the sides grow steeper. This shape is useful for modeling a laser beam with nearly uniform illumination across its center.
 

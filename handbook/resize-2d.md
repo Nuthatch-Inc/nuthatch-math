@@ -7,7 +7,7 @@
 Resize enlarges or shrinks the contents of a 2D signal while keeping the dimensions of the image grid fixed.
 
 ```math
-S_{k_x,k_y}(f)=\operatorname{center}_{N_x,N_y}\!\left(\operatorname{resize}_{M_x,M_y}f\right)
+S_{k_x,k_y}(f)=\mathrm{center}_{N_x,N_y}\!\left(\mathrm{resize}_{M_x,M_y}f\right)
 ```
 
 ## Parameters
@@ -75,8 +75,8 @@ console.table([0.5, 0.75, 1, 1.5].map(Scale => {
 For an input with $N_x$ columns and $N_y$ rows, the intermediate dimensions are
 
 $$
-M_x=\max(1,\operatorname{round}(N_x k_x)),\qquad
-M_y=\max(1,\operatorname{round}(N_y k_y)).
+M_x=\max(1,\mathrm{round}(N_x k_x)),\qquad
+M_y=\max(1,\mathrm{round}(N_y k_y)).
 $$
 
 The effective size ratios are therefore $M_x/N_x$ and $M_y/N_y$. Two nearby

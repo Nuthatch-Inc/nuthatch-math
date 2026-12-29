@@ -78,7 +78,7 @@ Easton's Chapter 6, equations 6.7–6.8, defines
 ```math
 \mathrm{SGN}[u]=
 \begin{cases}
--1 & u<0,\\ 0 & u=0,\\ 1 & u>0.
+-1 & u\lt0,\\ 0 & u=0,\\ 1 & u\gt0.
 \end{cases}
 ```
 
@@ -120,7 +120,7 @@ transform is understood **as a distribution**, using the Cauchy principal value:
 
 ```math
 \widehat f(\xi)=A_0d\,e^{-2\pi\mathrm{i} x_0\xi}
-\operatorname{PV}\!\left(\frac{1}{\mathrm{i}\pi\xi}\right).
+\mathrm{PV}\!\left(\frac{1}{\mathrm{i}\pi\xi}\right).
 ```
 
 For nonzero frequency, this has the usual reciprocal-frequency expression.

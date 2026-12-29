@@ -19,7 +19,7 @@ The sum numbers the input samples from left to right, starting at $n=0$.
 Mode 0 has coefficient $\sqrt N$ times the mean. Mode $k$ fits $k$ half
 cycles across the interval covered by the samples.
 
-The weights are $a_0=1/\sqrt N$ and $a_k=\sqrt{2/N}$ for $k>0$. This scaling preserves the sum of squared magnitudes. The real and imaginary channels transform independently. No padding is needed for odd lengths.
+The weights are $a_0=1/\sqrt N$ and $a_k=\sqrt{2/N}$ for $k\gt0$. This scaling preserves the sum of squared magnitudes. The real and imaginary channels transform independently. No padding is needed for odd lengths.
 <!-- /shared -->
 
 <!-- shared:example -->

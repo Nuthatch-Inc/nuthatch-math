@@ -8,9 +8,9 @@ Circular aperture function; constant amplitude inside a disk, zero outside
 
 ```math
 A_0 \cdot CYL\left(\frac{r}{d_0}\right) = \begin{cases}
-A_0 & \text{if } r < \frac{d_0}{2} \\[4pt]
+A_0 & \text{if } r \lt \frac{d_0}{2} \\[4pt]
 \frac{A_0}{2} & \text{if } r = \frac{d_0}{2} \\[4pt]
-0 & \text{if } r > \frac{d_0}{2}
+0 & \text{if } r \gt \frac{d_0}{2}
 \end{cases}
 ```
 
@@ -70,9 +70,9 @@ console.table(points.map(([x, y]) => {
 
 ```math
 CYL\left(\frac{r}{d_0}\right) = \begin{cases}
-1 & \text{if } r < \frac{d_0}{2} \\[4pt]
+1 & \text{if } r \lt \frac{d_0}{2} \\[4pt]
 \frac{1}{2} & \text{if } r = \frac{d_0}{2} \\[4pt]
-0 & \text{if } r > \frac{d_0}{2}
+0 & \text{if } r \gt \frac{d_0}{2}
 \end{cases}
 ```
 

@@ -76,7 +76,7 @@ A polar-separable function is a product of a radial and an angular function.
 
 $$
 f(x,y)=g(r)h(\theta),\qquad r=\sqrt{x^2+y^2},\qquad
-\theta=\frac{180}{\pi}\operatorname{atan2}(y,x).
+\theta=\frac{180}{\pi}\mathrm{atan2}(y,x).
 $$
 
 The radial factor uses distance from the origin in sample spacings. The angular

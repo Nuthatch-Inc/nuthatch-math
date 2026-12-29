@@ -19,7 +19,7 @@ $$
 ## Properties
 
 - For nonzero amplitude, steps continue indefinitely in both directions
-- For $b>0$, level $nA_0$ occupies $[x_0+(2n-1)b, x_0+(2n+1)b)$
+- For $b\gt0$, level $nA_0$ occupies $[x_0+(2n-1)b, x_0+(2n+1)b)$
 - Output values: integer multiples of $A_0$ (..., $-2A_0$, $-A_0$, $0$, $A_0$, $2A_0$, ...)
 - Discontinuous at step transitions for nonzero amplitude
 - Odd symmetry about $(x_0,0)$ away from the jumps; exact jump values follow the floor convention

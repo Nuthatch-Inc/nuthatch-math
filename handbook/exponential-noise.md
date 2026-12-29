@@ -21,7 +21,7 @@ p[n] = \frac{1}{\beta} e^{-n/\beta}\,\mathrm{STEP}[n]
 - Mean: $\langle n \rangle = \beta$
 - Variance: $\sigma^2 = \beta^2$
 - Standard deviation: $\sigma = \beta$
-- For $\beta>0$ and $s,t\geq0$, $P(X>s+t \mid X>s)=P(X>t)$
+- For $\beta\gt0$ and $s,t\geq0$, $P(X\gt s+t \mid X\gt s)=P(X\gt t)$
 - Mode: 0 (peak at origin)
 - Median: $\beta \ln 2 \approx 0.693\beta$
 
@@ -79,7 +79,7 @@ console.table([0, 1, 2, 3, 4].map(x => ({
 p[n] = \frac{1}{\beta} e^{-n/\beta}\,\mathrm{STEP}[n]
 ```
 
-Here $\beta>0$ is the mean (scale parameter). Alternative parameterization uses rate $\lambda = 1/\beta$:
+Here $\beta\gt0$ is the mean (scale parameter). Alternative parameterization uses rate $\lambda = 1/\beta$:
 
 ```math
 p[n] = \lambda e^{-\lambda n}\,\mathrm{STEP}[n]
@@ -103,7 +103,7 @@ Among nondegenerate continuous laws on nonnegative waiting times, the
 exponential is the memoryless law. For $s,t\geq0$,
 
 $$
-P(X > s + t \mid X > s) = P(X > t)
+P(X \gt s + t \mid X \gt s) = P(X \gt t)
 $$
 
 This makes it ideal for modeling radioactive decay, electronic component lifetimes, and time between arrivals.
@@ -122,7 +122,7 @@ zero draw gives zero; a finite pseudorandom lattice limits how far into the
 ideal unbounded tail a sample can reach. The seed gives a reproducible stream.
 Changing Mean rescales the same underlying draws.
 
-If $R$ has Rayleigh scale $\sigma>0$, then $R^2/(2\sigma^2)$ has exponential
+If $R$ has Rayleigh scale $\sigma\gt0$, then $R^2/(2\sigma^2)$ has exponential
 scale one. Conversely, $\sigma\sqrt{2X}$ is Rayleigh when $X$ is unit-scale
 exponential.
 <!-- /shared -->

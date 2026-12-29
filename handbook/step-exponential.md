@@ -7,7 +7,7 @@
 A decaying exponential function multiplied by a Heaviside step function; models energy dissipation and dynamic systems.
 
 $$
-A_0 \cdot \exp\left[-\frac{x - x_0}{b_0}\right] \cdot \mathrm{STEP}\left[x - x_0\right],\qquad b_0>0
+A_0 \cdot \exp\left[-\frac{x - x_0}{b_0}\right] \cdot \mathrm{STEP}\left[x - x_0\right],\qquad b_0\gt0
 $$
 
 ## Parameters
@@ -18,10 +18,10 @@ $$
 
 ## Properties
 
-- Zero for $x < x_0$
-- Value $A_0/2$ at $x=x_0$; exponential decay for $x>x_0$
+- Zero for $x \lt x_0$
+- Value $A_0/2$ at $x=x_0$; exponential decay for $x\gt x_0$
 - The signed area is $A_0b_0$.
-- For nonzero amplitude the support is $[x_0,\infty)$ and the magnitude decreases for $x>x_0$.
+- For nonzero amplitude the support is $[x_0,\infty)$ and the magnitude decreases for $x\gt x_0$.
 
 ---
 
@@ -80,7 +80,7 @@ area is one. The scaled form adds amplitude, translation and a positive decay le
 ## General Form
 
 $$
-A_0 \cdot \exp\left[-\frac{x - x_0}{b_0}\right] \cdot \mathrm{STEP}\left[x - x_0\right],\qquad b_0>0
+A_0 \cdot \exp\left[-\frac{x - x_0}{b_0}\right] \cdot \mathrm{STEP}\left[x - x_0\right],\qquad b_0\gt0
 $$
 
 Here $x_0$ is the onset position and $A_0$ is the limiting amplitude
@@ -92,8 +92,8 @@ Amplitude and center must be finite. The decay length must be positive and finit
 
 ## Key Properties
 
-The step exponential is **zero for $x < x_0$**, equals **$A_0/2$ at $x=x_0$**,
-and follows the exponential for $x>x_0$. The half-height sample follows
+The step exponential is **zero for $x \lt x_0$**, equals **$A_0/2$ at $x=x_0$**,
+and follows the exponential for $x\gt x_0$. The half-height sample follows
 the STEP midpoint convention. Beyond the transition, positive amplitudes
 decrease toward zero and negative amplitudes increase toward zero.
 

@@ -94,7 +94,7 @@ pattern's left edge. With $t=u+W/2$, the sampled signal is
 
 ```math
 f(x,y)=A_0\sum_{g=0}^{G-1}\sum_{k=0}^{B-1}
-\mathbf{1}_{s_g+2kw_g\le t<s_g+(2k+1)w_g}
+\mathbf{1}_{s_g+2kw_g\le t\lt s_g+(2k+1)w_g}
 \,\mathbf{1}_{|v|\le h/2}.
 ```
 

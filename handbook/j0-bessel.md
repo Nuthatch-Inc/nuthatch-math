@@ -107,11 +107,11 @@ Each sinusoid has the same frequency but different orientation $\psi$. Their ave
 \mathcal{F}\left\{\frac{\delta(r - r_0)}{2\pi r_0}\right\} = J_0(2\pi r_0 \rho)
 ```
 
-This is a continuous transform of an **ideal unit-weight ring**, with $r_0>0$.
+This is a continuous transform of an **ideal unit-weight ring**, with $r_0\gt0$.
 The Ring Delta generator renders an unnormalized finite-thickness annulus.
 Its FFT is not exactly this $J_0$ function. Radius/thickness normalization and
 the thin-ring limit are explained on that page. The corresponding ideal
-transform of $J_0(2\pi\rho_0r)$ is a unit-weight spectral ring at $\rho_0>0$. For $\rho_0=0$, the function is constant and its transform is a delta at the origin.
+transform of $J_0(2\pi\rho_0r)$ is a unit-weight spectral ring at $\rho_0\gt0$. For $\rho_0=0$, the function is constant and its transform is a delta at the origin.
 
 ## Zero Crossings
 

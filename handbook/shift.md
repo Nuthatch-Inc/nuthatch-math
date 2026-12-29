@@ -8,7 +8,7 @@ Circular Shift translates a signal by a whole or fractional number of samples. A
 
 ```math
 \begin{gathered}
-G[k]=F[k]\,e^{-\mathrm{i} 2\pi k\tau/N}\\ -N/2 \le k < N/2
+G[k]=F[k]\,e^{-\mathrm{i} 2\pi k\tau/N}\\ -N/2 \le k \lt N/2
 \end{gathered}
 ```
 

@@ -80,7 +80,7 @@ Easton’s equation 6.184 expresses the density in terms of the full width $|b|$
 p_{\text{Uniform}}[n] = \frac{1}{|b|}\,\mathrm{RECT}\left[\frac{n - \langle n \rangle}{b}\right]
 ```
 
-The generator uses **half-width** $h=|b|/2$, with nonnegative $h$. For $h>0$, the density is $1/(2h)$ on $[\mu-h,\mu+h]$ and zero outside. Endpoint values do not affect interval probabilities. At $h=0$, every sample equals $\mu$: a point mass, for which the density formula with division by $h$ does not apply.
+The generator uses **half-width** $h=|b|/2$, with nonnegative $h$. For $h\gt0$, the density is $1/(2h)$ on $[\mu-h,\mu+h]$ and zero outside. Endpoint values do not affect interval probabilities. At $h=0$, every sample equals $\mu$: a point mass, for which the density formula with division by $h$ does not apply.
 
 ## Statistical Properties
 

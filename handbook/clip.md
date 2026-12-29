@@ -9,7 +9,7 @@ Clip limits the real and imaginary components of each sample to a specified rang
 ```math
 \text{clip}(f[x], a, b) =
 \begin{cases}
-a & \text{if } f[x] < a \\ f[x] & \text{if } a \leq f[x] \leq b \\ b & \text{if } f[x] > b
+a & \text{if } f[x] \lt a \\ f[x] & \text{if } a \leq f[x] \leq b \\ b & \text{if } f[x] \gt b
 \end{cases}
 ```
 
@@ -39,7 +39,7 @@ the limiting region.
 
 The following transfer formulas take a real scalar $f$. For a complex sample
 $z=u+\mathrm{i} v$, the displayed notation means
-$\operatorname{clip}(z;a,b)=\operatorname{clip}(u;a,b)+\mathrm{i}\operatorname{clip}(v;a,b)$.
+$\mathrm{clip}(z;a,b)=\mathrm{clip}(u;a,b)+\mathrm{i}\mathrm{clip}(v;a,b)$.
 The same componentwise convention applies to softclip. It does not clip the
 complex magnitude or compare complex numbers with an inequality.
 
@@ -52,7 +52,7 @@ Reading the cases separately shows which values change.
 ```math
 \text{clip}(f, a, b) =
 \begin{cases}
-a & f < a \\ f & a \leq f \leq b \\ b & f > b
+a & f \lt a \\ f & a \leq f \leq b \\ b & f \gt b
 \end{cases}
 ```
 <!-- /shared -->
@@ -99,7 +99,7 @@ $$
 $$
 
 For $a=b$, both components equal $a$ and the operation skips the division.
-For $a<b$, $c = (a + b)/2$ is the midpoint and $r = (b - a)/2$ is the
+For $a\lt b$, $c = (a + b)/2$ is the midpoint and $r = (b - a)/2$ is the
 half-range. The curve has slope one at the midpoint. It smooths the
 corners of hard clipping and changes values inside the interval too.
 For example, applying symmetric soft clipping twice attenuates a nonzero sample

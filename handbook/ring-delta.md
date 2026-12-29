@@ -76,11 +76,11 @@ The generator samples an annulus with finite thickness $\Delta r$, signed amplit
 $A_0$, and center $(x_0,y_0)$. Let $d=|r-r_0|$ be the distance to the ring.
 
 ```math
-c_{\Delta r}(d)=\begin{cases}1 & d\le\Delta r/2\\0 & d>\Delta r/2\end{cases}
+c_{\Delta r}(d)=\begin{cases}1 & d\le\Delta r/2\\0 & d\gt\Delta r/2\end{cases}
 ```
 
 With smoothing enabled, coverage instead uses
-$1-\operatorname{smoothstep}(\Delta r/2-0.5,\Delta r/2+0.5,d)$.
+$1-\mathrm{smoothstep}(\Delta r/2-0.5,\Delta r/2+0.5,d)$.
 This smooths the sampled edges without integrating over each pixel.
 The generator does **not** divide by circumference, thickness or sampled sum.
 Both radius and thickness must be positive.
@@ -108,7 +108,7 @@ $$
 
 The normalization factor $1/(2\pi r_0)$ ensures unit total weight around the circumference.
 
-The following formulas concern the **ideal distribution** and assume $r_0>0$.
+The following formulas concern the **ideal distribution** and assume $r_0\gt0$.
 
 ## Ideal Normalization
 

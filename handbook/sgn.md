@@ -8,7 +8,7 @@ Sign can report the signs of the real and imaginary parts separately or give the
 
 ```math
 \begin{aligned}
-\operatorname{sgn}_{\mathrm{comp}}(f)&=\operatorname{sgn}(\Re f)+\mathrm{i}\,\operatorname{sgn}(\Im f)\\ \operatorname{sgn}_{\mathrm{unit}}(f)&=\begin{cases}f/|f|&f\ne0\\0&f=0\end{cases}
+\mathrm{sgn}_{\mathrm{comp}}(f)&=\mathrm{sgn}(\Re f)+\mathrm{i}\,\mathrm{sgn}(\Im f)\\ \mathrm{sgn}_{\mathrm{unit}}(f)&=\begin{cases}f/|f|&f\ne0\\0&f=0\end{cases}
 \end{aligned}
 ```
 
@@ -35,10 +35,10 @@ the angle identifies a direction within that quadrant.
 For a real value $x$, both modes use the ordinary sign convention.
 
 ```math
-\operatorname{sgn}(x)=\begin{cases}1&x>0\\0&x=0\\-1&x<0.\end{cases}
+\mathrm{sgn}(x)=\begin{cases}1&x\gt0\\0&x=0\\-1&x\lt0.\end{cases}
 ```
 
-This includes $\operatorname{sgn}(0)=0$. Positive and
+This includes $\mathrm{sgn}(0)=0$. Positive and
 negative floating-point zero both represent this zero case.
 
 ## Component-wise
@@ -46,8 +46,8 @@ negative floating-point zero both represent this zero case.
 For $z=a+\mathrm{i} b$,
 
 ```math
-\operatorname{sgn}_{\mathrm{comp}}(z)
-=\operatorname{sgn}(a)+\mathrm{i}\,\operatorname{sgn}(b).
+\mathrm{sgn}_{\mathrm{comp}}(z)
+=\mathrm{sgn}(a)+\mathrm{i}\,\mathrm{sgn}(b).
 ```
 
 Each channel can return −1, 0 or +1. Together they give nine
@@ -62,12 +62,12 @@ useful for hard limiting and quadrant/polarity information.
 For a nonzero complex sample,
 
 ```math
-\operatorname{sgn}_{\mathrm{unit}}(z)=\frac{z}{|z|}
+\mathrm{sgn}_{\mathrm{unit}}(z)=\frac{z}{|z|}
 =e^{\mathrm{i}\arg(z)}.
 ```
 
 The result lies on the unit circle at the original angle. Zero maps to zero.
-Its phase is undefined. Thus $`z=|z|\operatorname{sgn}_{\mathrm{unit}}(z)`$,
+Its phase is undefined. Thus $`z=|z|\mathrm{sgn}_{\mathrm{unit}}(z)`$,
 including the zero case. For example, $-2\mathrm{i}$ becomes $-\mathrm{i}$ in
 both modes.
 <!-- /shared -->

@@ -7,7 +7,7 @@
 The Hann window reaches zero at both edges. The standard setting, Exponent 2, gives a cosine-squared curve that meets zero with a horizontal tangent. Changing the exponent changes the shape of the curve near its edges.
 
 ```math
-A_0\begin{cases}\cos^n\!\left(\frac{\pi(x-x_0)}{2b}\right)&|x-x_0|<|b|\\0&\text{otherwise}\end{cases}
+A_0\begin{cases}\cos^n\!\left(\frac{\pi(x-x_0)}{2b}\right)&|x-x_0|\lt|b|\\0&\text{otherwise}\end{cases}
 ```
 
 ## Parameters
@@ -133,7 +133,7 @@ the exponent is fractional.
 ```math
 w(x)=
 \begin{cases}
-A_0\cos^n\!\left[\dfrac{\pi(x-x_0)}{2b}\right] & |x-x_0|<|b|,\\ 0 & \text{otherwise}.
+A_0\cos^n\!\left[\dfrac{\pi(x-x_0)}{2b}\right] & |x-x_0|\lt|b|,\\ 0 & \text{otherwise}.
 \end{cases}
 ```
 

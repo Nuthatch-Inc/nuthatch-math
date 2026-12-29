@@ -21,7 +21,7 @@ P_n = \begin{cases} f/2 & n = x_0 + A \\ f/2 & n = x_0 - A \\ 1-f & n = x_0 \end
 
 - Discrete distribution: at most three distinct values
 - Values: $x_0 - A$ (pepper), $x_0$ (normal), $x_0 + A$ (salt)
-- For $A>0$, $P(\text{salt}) = f/2$, $P(\text{pepper}) = f/2$, $P(\text{center}) = 1 - f$
+- For $A\gt0$, $P(\text{salt}) = f/2$, $P(\text{pepper}) = f/2$, $P(\text{center}) = 1 - f$
 - Mean: $x_0$
 - Variance: $f A^2$
 - Fraction $f$ typically small (1–10%)
@@ -80,11 +80,11 @@ f/2 & n = x_0 + A \quad \text{(salt)} \\ f/2 & n = x_0 - A \quad \text{(pepper)}
 \end{cases}
 ```
 
-This PMF assumes $A>0$. Here $x_0$ is the finite baseline, $A\geq0$ is the
+This PMF assumes $A\gt0$. Here $x_0$ is the finite baseline, $A\geq0$ is the
 finite distance to each extreme, and $f\in[0,1]$ is the probability of an
 extreme draw. The other amplitudes have probability zero. If $A=0$, all
 three labels coincide and their probabilities add to one at $x_0$. If $f=0$,
-the result is also constant; if $f=1$ and $A>0$, only the two extremes occur.
+the result is also constant; if $f=1$ and $A\gt0$, only the two extremes occur.
 Invalid or nonfinite parameters are rejected.
 
 ## Statistical Properties
@@ -97,8 +97,8 @@ Invalid or nonfinite parameters are rejected.
 | Possible values | At most 3 (discrete) |
 
 The mean equals $x_0$ because salt and pepper have equal probabilities and
-opposite offsets. For $A>0$, the center is the unique mode when $f<2/3$.
-All three values tie at $f=2/3$; the two extremes tie as modes when $f>2/3$.
+opposite offsets. For $A\gt0$, the center is the unique mode when $f\lt2/3$.
+All three values tie at $f=2/3$; the two extremes tie as modes when $f\gt2/3$.
 The fraction gives the probability of an extreme draw. The number of extreme samples fluctuates from one finite realization to another.
 <!-- /shared -->
 

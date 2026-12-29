@@ -7,7 +7,7 @@
 A finite rectangular pulse with half-height values at its two edges. Half-Width is the distance from the center to either edge.
 
 ```math
-f(x)=A_0\operatorname{RECT}\!\left[\frac{x-x_0}{2h}\right],\quad h=\frac{|b_0|}{2}>0
+f(x)=A_0\mathrm{RECT}\!\left[\frac{x-x_0}{2h}\right],\quad h=\frac{|b_0|}{2}\gt0
 ```
 
 ## Parameters
@@ -32,7 +32,7 @@ f(x)=A_0\operatorname{RECT}\!\left[\frac{x-x_0}{2h}\right],\quad h=\frac{|b_0|}{
 ## Why does a rectangle four units wide have five nonzero samples?
 
 A pulse of amplitude 2 centered at 3 with half-width 2 has edges
-at 1 and 5. The pulse is $2\operatorname{RECT}[(x-3)/4]$. Count the
+at 1 and 5. The pulse is $2\mathrm{RECT}[(x-3)/4]$. Count the
 intervals between the two edges and then count the integer positions.
 
 | Position | Value |
@@ -74,9 +74,9 @@ console.table([0, 1, 2, 3, 4, 5, 6].map(x => ({
 The midpoint convention follows Roger Easton’s Chapter 6, “Rectangle Function,” equations 6.3–6.4.
 
 ```math
-\operatorname{RECT}[u]=
+\mathrm{RECT}[u]=
 \begin{cases}
-1 & |u|<\tfrac12,\\ \tfrac12 & |u|=\tfrac12,\\ 0 & |u|>\tfrac12.
+1 & |u|\lt\tfrac12,\\ \tfrac12 & |u|=\tfrac12,\\ 0 & |u|\gt\tfrac12.
 \end{cases}
 ```
 
@@ -96,13 +96,13 @@ Using frequency $\xi$ in cycles per coordinate unit and
 $`\widehat f(\xi)=\int f(x)e^{-\mathrm{i} 2\pi\xi x}\,dx`$:
 
 ```math
-\widehat f(\xi)=2hA_0\operatorname{sinc}_{N}(2h\xi)
+\widehat f(\xi)=2hA_0\mathrm{sinc}_{N}(2h\xi)
 e^{-\mathrm{i} 2\pi\xi x_0},
 \qquad
-\operatorname{sinc}_{N}(v)=\frac{\sin(\pi v)}{\pi v}.
+\mathrm{sinc}_{N}(v)=\frac{\sin(\pi v)}{\pi v}.
 ```
 
-Here $`\operatorname{sinc}_{N}(0)=1`$. The formula uses normalized sinc regardless of the convention chosen for a separate sinc signal.
+Here $`\mathrm{sinc}_{N}(0)=1`$. The formula uses normalized sinc regardless of the convention chosen for a separate sinc signal.
 For a nonzero pulse, the first spectral zeros are at $\xi=\pm1/(2h)$.
 Increasing the width narrows the main lobe. Translation changes the spectral
 phase. Reversing the amplitude multiplies the transform by −1, adding π to its phase wherever the transform is nonzero.

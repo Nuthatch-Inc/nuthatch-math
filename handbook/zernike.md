@@ -7,7 +7,7 @@
 Orthogonal polynomials on the unit disk; standard basis for optical aberrations.
 
 ```math
-Z_n^m(r,\theta) = R_n^{|m|}(r) \cdot \begin{cases} \cos(m\theta) & m \geq 0 \\ \sin(|m|\theta) & m < 0 \end{cases}
+Z_n^m(r,\theta) = R_n^{|m|}(r) \cdot \begin{cases} \cos(m\theta) & m \geq 0 \\ \sin(|m|\theta) & m \lt 0 \end{cases}
 ```
 
 ## Parameters
@@ -84,11 +84,11 @@ For a disk centered at $(x_0,y_0)$ with radius $R$, the generated signal is
 
 ```math
 f(x,y)=\begin{cases}
-A_0 Z_n^m(r,\theta), & r\leq1,\\ 0, & r>1,
+A_0 Z_n^m(r,\theta), & r\leq1,\\ 0, & r\gt1,
 \end{cases}
 \qquad
 r=\frac{\sqrt{(x-x_0)^2+(y-y_0)^2}}{R},\quad
-\theta=\operatorname{atan2}(y-y_0,x-x_0).
+\theta=\mathrm{atan2}(y-y_0,x-x_0).
 ```
 
 The disk edge is included at full polynomial value. At the center the angle
@@ -111,7 +111,7 @@ $$
 ### Angular Function
 
 ```math
-\Theta_m(\theta) = \begin{cases} \cos(m\theta) & m \geq 0 \\ \sin(|m|\theta) & m < 0 \end{cases}
+\Theta_m(\theta) = \begin{cases} \cos(m\theta) & m \geq 0 \\ \sin(|m|\theta) & m \lt 0 \end{cases}
 ```
 
 ## Low-Order Zernike Polynomials

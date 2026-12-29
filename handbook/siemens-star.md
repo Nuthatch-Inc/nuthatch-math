@@ -7,7 +7,7 @@
 Alternating radial wedges in a circular aperture.
 
 ```math
-I(x,y)=\begin{cases}\tfrac12[1+C\,\operatorname{sgn}\!\left(\cos(N\theta/2)\right)]&r\le D/2\\0&r>D/2\end{cases}
+I(x,y)=\begin{cases}\tfrac12[1+C\,\mathrm{sgn}\!\left(\cos(N\theta/2)\right)]&r\le D/2\\0&r\gt D/2\end{cases}
 ```
 
 ## Parameters
@@ -66,10 +66,10 @@ console.table(points.map(([x, y]) => {
 ## Formula and parameters
 
 Let $r=\sqrt{(x-x_0)^2+(y-y_0)^2}$ and
-$\theta=\operatorname{atan2}(y-y_0,x-x_0)$ for $r>0$. Then
+$\theta=\mathrm{atan2}(y-y_0,x-x_0)$ for $r\gt0$. Then
 
 ```math
-I(x,y)=\begin{cases}\tfrac12[1+C\,\operatorname{sgn}\!\left(\cos(N\theta/2)\right)]&r\le D/2,\\0&r>D/2.\end{cases}
+I(x,y)=\begin{cases}\tfrac12[1+C\,\mathrm{sgn}\!\left(\cos(N\theta/2)\right)]&r\le D/2,\\0&r\gt D/2.\end{cases}
 ```
 
 The formula includes the outer circle at full value. For nonzero contrast,
@@ -77,7 +77,7 @@ approaching the center through different wedges gives different intensities.
 At the center the generator uses $\theta=0$, giving $(1+C)/2$. With zero
 contrast the entire disk has value $1/2$.
 
-At a wedge boundary $\cos(N\theta/2)=0$, the sign function takes $\operatorname{sgn}(0)=0$, so that sample has mean intensity $1/2$.
+At a wedge boundary $\cos(N\theta/2)=0$, the sign function takes $\mathrm{sgn}(0)=0$, so that sample has mean intensity $1/2$.
 
 One light wedge and one dark wedge make one complete cycle. Reversing
 contrast exchanges light and dark. The continuous angular mean around

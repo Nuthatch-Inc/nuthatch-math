@@ -7,7 +7,7 @@
 Microphone input captures a short segment of live audio as a sampled signal. In stereo mode, the left channel supplies the real part and the right channel supplies the imaginary part.
 
 ```math
-z_k[n]=G\,w_k[n],\qquad 0\le n<N
+z_k[n]=G\,w_k[n],\qquad 0\le n\lt N
 ```
 
 ## Parameters

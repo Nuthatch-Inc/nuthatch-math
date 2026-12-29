@@ -90,7 +90,7 @@ spatial dimensions.
 For array indices $p=0,\ldots,N_x-1$ and $q=0,\ldots,N_y-1$, the sampled screen is
 
 ```math
-\phi[p,q]=\operatorname{Re}\sum_{(k,l)\ne(0,0)}
+\phi[p,q]=\mathrm{Re}\sum_{(k,l)\ne(0,0)}
 \sqrt{W_\phi(f_{kl})\,\Delta f_x\Delta f_y}
 (a_{kl}+\mathrm{i} b_{kl})
 e^{2\pi\mathrm{i}(kp/N_x+lq/N_y)}.

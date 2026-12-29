@@ -65,7 +65,7 @@ square root of the magnitude and halve the angle.
 
 ```math
 \sqrt{f}=\sqrt{|f|}\,e^{\mathrm{i}\arg(f)/2},
-\qquad -\pi<\arg(f)\leq\pi.
+\qquad -\pi\lt\arg(f)\leq\pi.
 ```
 
 This choice gives a root with a nonnegative real part. On the negative

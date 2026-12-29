@@ -68,7 +68,7 @@ give two checks.
 
 $$
 \det A=\prod_k\lambda_k,\qquad
-\operatorname{tr} A=\sum_k\lambda_k=\sum_k A_{kk}.
+\mathrm{tr} A=\sum_k\lambda_k=\sum_k A_{kk}.
 $$
 
 The original matrix with rows $(3,2)$ and $(1,2)$ has eigenvalues

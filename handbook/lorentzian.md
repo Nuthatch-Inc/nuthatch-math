@@ -129,7 +129,7 @@ $$
 This inverse-square decay is slower than the Gaussian's decay. A finite signal window therefore omits a tail contribution that can still be noticeable. For a centered interval of half-length R, the fraction of continuous area retained is
 
 ```math
-\frac{2}{\pi}\arctan\!\left(\frac{R}{\gamma}\right),\qquad R>0,
+\frac{2}{\pi}\arctan\!\left(\frac{R}{\gamma}\right),\qquad R\gt0,
 ```
 
 for a nonzero curve. This approaches 1 gradually as the window grows. Comparing Lorentzian and Gaussian curves also depends on their peak and width normalization; there is no universal crossover at $|x|=1$.

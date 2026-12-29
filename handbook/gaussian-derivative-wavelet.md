@@ -75,7 +75,7 @@ $$
 
 $H_n$ is the physicists' Hermite polynomial, and
 $(2n-1)!!=1\cdot3\cdot5\cdots(2n-1)$. The short expression
-$`\operatorname{gaus}_n(t)`$ denotes this normalized derivative with $A_0=1$.
+$`\mathrm{gaus}_n(t)`$ denotes this normalized derivative with $A_0=1$.
 This is the integer-order Gaussian derivative family described in the
 [PyWavelets reference](https://pywavelets.readthedocs.io/en/latest/ref/cwt.html#gaussian-derivative-wavelets).
 <!-- /shared -->
@@ -127,8 +127,8 @@ Higher orders follow $H_{n+1}(t)=2tH_n(t)-2nH_{n-1}(t)$.
 Odd orders have a zero at the center. For nonzero amplitude, even orders
 have a nonzero central extremum. The factor $(-1)^n$ fixes the derivative's sign.
 For example,
-$`\operatorname{gaus}_1(t)=-2C_1t e^{-t^2}`$ and
-$`\operatorname{gaus}_2(t)=C_2(4t^2-2)e^{-t^2}`$.
+$`\mathrm{gaus}_1(t)=-2C_1t e^{-t^2}`$ and
+$`\mathrm{gaus}_2(t)=C_2(4t^2-2)e^{-t^2}`$.
 
 Order n has **n vanishing moments**:
 
@@ -167,8 +167,8 @@ These are continuous frequencies in cycles per unit of x, not FFT-bin indices.
 With unit amplitude and natural coordinate t,
 
 ```math
-\operatorname{mexh}(t)=\frac{2}{\sqrt{3}\pi^{1/4}}(1-t^2)e^{-t^2/2}
-=-2^{-1/4}\operatorname{gaus}_2(t/\sqrt{2}).
+\mathrm{mexh}(t)=\frac{2}{\sqrt{3}\pi^{1/4}}(1-t^2)e^{-t^2/2}
+=-2^{-1/4}\mathrm{gaus}_2(t/\sqrt{2}).
 ```
 
 Both mother wavelets have unit energy. The Mexican Hat has a positive central

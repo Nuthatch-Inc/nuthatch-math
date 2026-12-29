@@ -40,7 +40,7 @@ D_\epsilon(f,g)=
 $$
 
 For $|g|\geq\sqrt{\epsilon}$ this is the ordinary complex quotient $f/g$.
-For $|g|<\sqrt{\epsilon}$ it is $f\bar g/\epsilon$, approaching zero as
+For $|g|\lt\sqrt{\epsilon}$ it is $f\bar g/\epsilon$, approaching zero as
 $g$ approaches zero. With the default $\epsilon=10^{-10}$, the transition
 is at $|g|=10^{-5}$.
 

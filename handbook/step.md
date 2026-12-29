@@ -78,7 +78,7 @@ Easton's Chapter 6, equations 6.10–6.11, defines
 ```math
 \mathrm{STEP}[u]=
 \begin{cases}
-0 & u<0,\\ \tfrac12 & u=0,\\ 1 & u>0.
+0 & u\lt0,\\ \tfrac12 & u=0,\\ 1 & u\gt0.
 \end{cases}
 ```
 
@@ -91,7 +91,7 @@ center falls between samples, the array need not contain a half-height sample.
 <!-- shared:relationships -->
 For nonzero amplitude, support extends from the center to infinity on the
 active side. There is no finite continuous area or energy: the signed area
-diverges positively for $A_0>0$ and negatively for $A_0<0$. At zero amplitude,
+diverges positively for $A_0\gt0$ and negatively for $A_0\lt0$. At zero amplitude,
 the signal, its area and its energy are all zero.
 
 ## Relationships and derivative
@@ -134,7 +134,7 @@ is a **distribution**, not an ordinary convergent integral:
 ```math
 \widehat f(\xi)=\frac{A_0}{2}\delta(\xi)
 +A_0d\,e^{-2\pi\mathrm{i} x_0\xi}
-\operatorname{PV}\!\left(\frac{1}{2\pi\mathrm{i}\xi}\right).
+\mathrm{PV}\!\left(\frac{1}{2\pi\mathrm{i}\xi}\right).
 ```
 
 The constant half of STEP=(1+SGN)/2 supplies the delta term. Its coefficient
@@ -143,7 +143,7 @@ principal-value term, and translation adds its phase factor. PV denotes the
 Cauchy principal value; dividing by zero does not define a spectral sample.
 
 One way to verify the transform is to multiply the step by
-$e^{-\epsilon|x-x_0|}$. For $\epsilon>0$, the resulting ordinary transform is
+$e^{-\epsilon|x-x_0|}$. For $\epsilon\gt0$, the resulting ordinary transform is
 
 $$
 \frac{A_0 e^{-2\pi\mathrm{i} x_0\xi}}{\epsilon+2\pi\mathrm{i} d\xi}.

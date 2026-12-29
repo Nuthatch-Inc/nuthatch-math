@@ -112,7 +112,7 @@ $$\text{Welch} = A_0 \cdot \left(1 - |u|^2\right) \cdot \mathrm{RECT}[u/2]$$
 The Welch window is **$C^0$ continuous** (continuous but not smooth):
 
 - Value goes to zero at edges
-- The interior one-sided slopes are $\mp 2A_0/b$ at $x_0\pm b$ for $b>0$; the exterior slopes are zero
+- The interior one-sided slopes are $\mp 2A_0/b$ at $x_0\pm b$ for $b\gt0$; the exterior slopes are zero
 - The unequal one-sided slopes create a kink; the derivative at the boundary does not exist
 
 This is in contrast to the Hann window, which has zero slope at the edges.

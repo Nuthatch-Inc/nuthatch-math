@@ -7,7 +7,7 @@
 When you create a real signal in Signal 1D, each sample represents one time interval. If no event occurs, the sample is zero. If one or more events occur, the sample has the amplitude you chose. Its height cannot tell you how many events occurred.
 
 ```math
-s[n] = A_0 \mathbf{1}_{N([n,n+1))>0}
+s[n] = A_0 \mathbf{1}_{N([n,n+1))\gt0}
 ```
 
 ## Parameters
@@ -74,7 +74,7 @@ console.table([0, 1, 2, 3, 4, 5, 6, 7].map(x => ({
 <!-- shared:definition -->
 ## 1D Definition
 
-A Poisson process with rate $\lambda>0$ generates events at times $t_1, t_2, \ldots$ where:
+A Poisson process with rate $\lambda\gt0$ generates events at times $t_1, t_2, \ldots$ where:
 
 $$
 p(t) = \sum_k \delta(t - t_k)
@@ -92,7 +92,7 @@ in the visible window. It is zero when no event occurs and $A_0$ when one or mor
 events occur. Events in the same sample do **not** add their amplitudes:
 
 ```math
-s[n] = A_0\,\mathbf{1}_{N([n,n+1))>0}.
+s[n] = A_0\,\mathbf{1}_{N([n,n+1))\gt0}.
 ```
 
 The probability that a sample is occupied is $1-e^{-\lambda}$. At low rates this
@@ -102,7 +102,7 @@ when several fall in the same sample.
 
 The seeded realization is anchored at zero and extends in both directions.
 Changing the visible window preserves values at coordinates that remain visible.
-For $\lambda>0$, the distances from zero to the nearest event on each side
+For $\lambda\gt0$, the distances from zero to the nearest event on each side
 are independent exponential draws. The gap containing zero is their sum.
 Its mean is $2/\lambda$, twice the mean waiting time from one event to the next.
 <!-- /shared -->
@@ -149,7 +149,7 @@ stable when switching representations.
 For scalar samples, put $p=1-e^{-\lambda}$. Then
 
 $$
-E[s[n]]=A_0p,\qquad \operatorname{Var}(s[n])=A_0^2p(1-p).
+E[s[n]]=A_0p,\qquad \mathrm{Var}(s[n])=A_0^2p(1-p).
 $$
 
 For complex random-phase samples, $E[s[n]]=0$ and

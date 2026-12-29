@@ -82,7 +82,7 @@ row indices. Each center has six nearest neighbors at distance $p$. At each
 sample use the **nearest center in the two-dimensional lattice**. The origin is
 between lenslets. Changing the coordinate origin changes which cells are visible.
 
-Let $u=x-c_x$, $v=y-c_y$, and $a=\eta p/2$. For $0<\eta\leq1$,
+Let $u=x-c_x$, $v=y-c_y$, and $a=\eta p/2$. For $0\lt\eta\leq1$,
 
 ```math
 A_\eta(x,y)=\begin{cases}

@@ -79,7 +79,7 @@ Easton’s equation 6.186 uses $a$ for the scale written here as $\sigma$.
 p_{\text{Rayleigh}}[n] = \frac{n}{\sigma^2} \exp\left[-\frac{n^2}{2\sigma^2}\right]\,\mathrm{STEP}[n]
 ```
 
-where $\sigma>0$ is the scale parameter and $\mathrm{STEP}$ ensures $n \geq 0$.
+where $\sigma\gt0$ is the scale parameter and $\mathrm{STEP}$ ensures $n \geq 0$.
 The integral of the density is one: substitute $t=n^2/(2\sigma^2)$.
 The cumulative distribution is
 

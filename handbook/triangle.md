@@ -9,7 +9,7 @@ A finite triangular pulse with a linear rise and fall
 ```math
 f(x)=A_0\,\mathrm{TRI}\!\left[\frac{x-x_0}{b_0}\right]
 =\begin{cases}
-  A_0\left(1-\dfrac{|x-x_0|}{|b_0|}\right), & |x-x_0|<|b_0|,\\ 0, & |x-x_0|\geq|b_0|.
+  A_0\left(1-\dfrac{|x-x_0|}{|b_0|}\right), & |x-x_0|\lt|b_0|,\\ 0, & |x-x_0|\geq|b_0|.
 \end{cases}
 ```
 

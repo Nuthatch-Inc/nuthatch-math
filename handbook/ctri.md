@@ -7,7 +7,7 @@
 Normalized overlap of two circular apertures; a curved radial profile whose Fourier transform is proportional to SOMB².
 
 ```math
-CTRI(r) = \begin{cases} \frac{2}{\pi}\left[\arccos(r) - r\sqrt{1-r^2}\right] & 0 \le r < 1 \\ 0 & r \ge 1 \end{cases}
+CTRI(r) = \begin{cases} \frac{2}{\pi}\left[\arccos(r) - r\sqrt{1-r^2}\right] & 0 \le r \lt 1 \\ 0 & r \ge 1 \end{cases}
 ```
 
 ## Parameters
@@ -77,7 +77,7 @@ unit-diameter disks whose centers are separated by distance $r$.
 
 ```math
 CTRI(r) = \begin{cases}
-\frac{2}{\pi}\left[\arccos(r) - r\sqrt{1-r^2}\right] & 0\le r<1\\ 0 & r\ge1
+\frac{2}{\pi}\left[\arccos(r) - r\sqrt{1-r^2}\right] & 0\le r\lt1\\ 0 & r\ge1
 \end{cases}
 ```
 

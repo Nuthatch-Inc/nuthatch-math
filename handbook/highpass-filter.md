@@ -86,7 +86,7 @@ console.table([0, 1, 2, 3, 4, 5].map(k => ({
 For FFT length $N$, let $q_k=\min(k,N-k)$ for $k=0,\ldots,N-1$.
 The distance $q_k$ in bins gives an absolute frequency of $q_k/N$
 cycles per sample. A rectangular highpass mask with amplitude
-1 and center 0 sets the gain $H[k]$ to 1 when $q_k/N> f_c$.
+1 and center 0 sets the gain $H[k]$ to 1 when $q_k/N\gt f_c$.
 Elsewhere the gain is zero. Other shapes can take intermediate gains.
 Multiplying a cutoff or rolloff by $N$ converts it to bins.
 

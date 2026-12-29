@@ -87,7 +87,7 @@ the Gabor signal is the real part of $\psi(x)$. Changing the phase rotates
 the complex signal before we take its real part.
 
 $$
-g(x)=\operatorname{Re}\left[e^{\mathrm{i}\phi_0}\psi(x)\right].
+g(x)=\mathrm{Re}\left[e^{\mathrm{i}\phi_0}\psi(x)\right].
 $$
 
 For example, a phase of $-\pi/2$ selects the imaginary part of $\psi(x)$,

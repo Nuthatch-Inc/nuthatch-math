@@ -80,7 +80,7 @@ p[n] = \frac{1}{\sqrt{2\pi}\sigma} \exp\left[-\frac{(n - \langle n \rangle)^2}{2
 $$
 
 Here $n$ denotes a possible amplitude, $\langle n\rangle=\mu$ is its expected
-value and $\sigma>0$ is its standard deviation. The second argument in
+value and $\sigma\gt0$ is its standard deviation. The second argument in
 $\mathcal N(\mu,\sigma^2)$ is the variance. The generator draws a finite
 sequence of sample values from this law. The density describes how those
 values are distributed.
@@ -116,7 +116,7 @@ n[x] = n_1[x] + \mathrm{i}\,n_2[x], \quad n_1, n_2 \stackrel{\text{iid}}{\sim} \
 
 Each component has variance $\sigma^2$, so the total complex variance is $E[|n-E[n]|^2]=2\sigma^2$. The expected squared magnitude is $2\mu^2+2\sigma^2$.
 
-The magnitude $|n|$ follows a **Rayleigh distribution** when $\mu=0$ and $\sigma>0$:
+The magnitude $|n|$ follows a **Rayleigh distribution** when $\mu=0$ and $\sigma\gt0$:
 
 $$
 p(|n|) = \frac{|n|}{\sigma^2} \exp\left(-\frac{|n|^2}{2\sigma^2}\right)
@@ -126,7 +126,7 @@ $$
 <!-- shared:magnitude -->
 The Rayleigh distribution peaks at $|n| = \sigma$ and has a characteristic asymmetric shape with a longer tail toward larger magnitudes. The mean magnitude is approximately $1.25\sigma$.
 
-When $\mu=0$ and $\sigma>0$, the phase $\arg(n)$ is uniformly distributed on $[-\pi, \pi]$.
+When $\mu=0$ and $\sigma\gt0$, the phase $\arg(n)$ is uniformly distributed on $[-\pi, \pi]$.
 A nonzero mean shifts both components, so the phase is no longer uniform.
 <!-- /shared -->
 

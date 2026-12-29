@@ -7,7 +7,7 @@
 Uniform phase angles in scalar mode, or unit-magnitude phasors in complex mode. These two outputs have different ranges and statistics.
 
 $$
-p[\phi] = \frac{1}{2\pi}, \quad -\pi \leq \phi < \pi
+p[\phi] = \frac{1}{2\pi}, \quad -\pi \leq \phi \lt \pi
 $$
 
 ## Parameters
@@ -70,7 +70,7 @@ console.table([0, 1, 2, 3, 4].map(x => ({
 ## Default angle density
 
 $$
-p[\phi] = \frac{1}{2\pi}, \quad -\pi \leq \phi < \pi
+p[\phi] = \frac{1}{2\pi}, \quad -\pi \leq \phi \lt \pi
 $$
 
 ## Scalar statistics for the default interval

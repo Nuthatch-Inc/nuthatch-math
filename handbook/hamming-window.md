@@ -152,9 +152,9 @@ For the Fourier convention $W(\nu)=\int w(x)e^{-\mathrm{i} 2\pi\nu x}dx$,
 let $L=2|b|$. The complete continuous transform is
 
 $$W(\nu)=A_0 L e^{-\mathrm{i} 2\pi\nu x_0}
-\left[0.54\operatorname{sinc}(L\nu)
-+0.23\operatorname{sinc}(L\nu-1)
-+0.23\operatorname{sinc}(L\nu+1)\right],$$
+\left[0.54\mathrm{sinc}(L\nu)
++0.23\mathrm{sinc}(L\nu-1)
++0.23\mathrm{sinc}(L\nu+1)\right],$$
 
 using normalized sinc. The phase factor accounts for translation. The compact
 support is sampled directly; it is not automatically fit to the signal length.

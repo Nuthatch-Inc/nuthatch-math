@@ -120,7 +120,7 @@ The continuous transform integrates over position or time.
 F(\xi) = \int_{-\infty}^{\infty} f(x)\,e^{-\mathrm{i}2\pi\xi x}\,dx
 ```
 
-With samples spaced $\Delta x>0$ apart, bin $k$ gives the frequency
+With samples spaced $\Delta x\gt0$ apart, bin $k$ gives the frequency
 $\xi_k=k/(N\Delta x)$. To approximate the integral there, multiply the
 raw DFT by $\Delta x$, or the unitary DFT by $\Delta x\sqrt N$. If index
 zero lies at physical position $x_0$, also multiply by

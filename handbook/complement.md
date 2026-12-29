@@ -42,7 +42,7 @@ avoid dividing by zero. They do not recover missing spectral information.
 ## What the finite series does
 
 At the largest spectral magnitude, $q=0$ and $G_p=1$. For smaller nonzero
-magnitudes, $0<q<1$ and
+magnitudes, $0\lt q\lt1$ and
 
 $$G_p=\frac{1-q^{p+1}}{1-q}\longrightarrow\frac{M}{|F|}
 \quad\text{as }p\longrightarrow\infty.$$

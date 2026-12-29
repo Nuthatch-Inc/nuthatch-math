@@ -7,7 +7,7 @@
 A phase plot can jump from just above −π to just below π even when the underlying wave changes smoothly. Unwrapping estimates how many whole turns to add or subtract so that you can follow those changes across the image.
 
 ```math
-\phi(x, y) = \psi(x, y) + 2\pi\, k(x, y), \qquad \psi = \operatorname{wrap}(\phi) \in [-\pi, \pi]
+\phi(x, y) = \psi(x, y) + 2\pi\, k(x, y), \qquad \psi = \mathrm{wrap}(\phi) \in [-\pi, \pi]
 ```
 
 ## Parameters

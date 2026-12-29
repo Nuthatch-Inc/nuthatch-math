@@ -117,7 +117,7 @@ the integer index assigned by $Q$ gives the error in cell widths.
 e_x = \frac{x'}{W} - Q\!\left(\frac{x'}{W}\right)
 ```
 
-With **Floor**, $0\le e_x<1$. With **Round**, $-0.5\le e_x<0.5$.
+With **Floor**, $0\le e_x\lt1$. With **Round**, $-0.5\le e_x\lt0.5$.
 Multiply $e_x$ by $W$ to express the error in the original coordinate
 units. For example, if $W=4$ pixels and $x'=5$ pixels, then $x'/W=1.25$.
 Both rules give index 1. The error is a quarter of a cell, or one pixel.

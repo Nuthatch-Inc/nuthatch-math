@@ -7,7 +7,7 @@
 A finite-width linear ramp between two endpoint values, constant outside its transition.
 
 $$
-f(x,y)=A_{min}+\operatorname{clamp}(u/w+1/2,0,1)(A_{max}-A_{min})
+f(x,y)=A_{min}+\mathrm{clamp}(u/w+1/2,0,1)(A_{max}-A_{min})
 $$
 
 ## Parameters
@@ -92,7 +92,7 @@ At $u = -w/2$ the amplitude equals $A_{min}$. At $u = +w/2$ it equals $A_{max}$.
 The gradient varies linearly along direction $\theta$ and remains constant in
 the perpendicular direction. Its interpolation fraction is clamped to $[0,1]$,
 so it stays between the two endpoint values. The subscripts label the two endpoints.
-Choosing $A_{min}>A_{max}$ gives a descending ramp.
+Choosing $A_{min}\gt A_{max}$ gives a descending ramp.
 
 At its center the value is the average of the endpoints. Inside the transition,
 the slope along $u$ is $(A_{max}-A_{min})/w$. Outside, the signal is constant.
