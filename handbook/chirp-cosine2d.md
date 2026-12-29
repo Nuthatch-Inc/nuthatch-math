@@ -1,0 +1,135 @@
+# 2D Chirp (Cosine)
+
+<!-- Generated from Chirplet article metadata -->
+
+## Summary
+
+Real-valued cosine component of the 2D complex chirp. Quadratically varying phase along rotated axes.
+
+```math
+f(x,y) = A_0 \cos\!\left[\pi\left(\alpha_x x'^2 + \alpha_y y'^2\right)\right]
+```
+
+## Parameters
+
+- **Amplitude** ($A_0$) — Signed amplitude; absolute value bounds the output.
+- **Center X** ($x_0$) — Horizontal center of the chirp pattern.
+- **Center Y** ($y_0$) — Vertical center of the chirp pattern.
+- **Chirp Rate X** ($\alpha_x$) — Local spatial-frequency slope along the rotated $x'$ axis, in cycles per pixel².
+- **Chirp Rate Y** ($\alpha_y$) — Local spatial-frequency slope along the rotated $y'$ axis, in cycles per pixel².
+- **Rotation** ($\theta$) — Rotation angle of the principal axes, in radians.
+
+## Properties
+
+- Values lie between $-|A_0|$ and $+|A_0|$; a finite grid may not attain the endpoints
+- Real part of the complex chirp: $\text{Re}[A_0 e^{\mathrm{i}\pi(\alpha_x x'^2 + \alpha_y y'^2)}]$
+- Equals $A_0$ at the center (unlike the sine variant)
+- Circularly symmetric fringes when $\alpha_x = \alpha_y$
+
+---
+
+<!-- End generated reference -->
+
+<!-- shared:example -->
+## Where does the cosine change sign along a diagonal?
+
+Choose equal rates of $1/16$ cycle per pixel squared and unit amplitude.
+Start at the origin and move one step along each axis at a time.
+On this diagonal, $x=y$, so the cosine argument is $\pi x^2/8$.
+
+| x | y | Cosine |
+| --- | --- | --- |
+| 0 | 0 | 1.000000 |
+| 1 | 1 | 0.923880 |
+| 2 | 2 | 0.000000 |
+| 3 | 3 | -0.923880 |
+| 4 | 4 | 1.000000 |
+
+At $(2,2)$ the argument is $\pi/2$. At $(3,3)$ it is $9\pi/8$,
+which gives a negative value. One more step completes a full cycle.
+The phase advances by larger amounts on successive steps, so the
+number of samples per fringe decreases.
+<!-- /shared -->
+
+## Run the example
+
+The centered grid has its origin at row 8, column 8. Rows count down
+from the top and positive $y$ points up. Both indices start at zero.
+
+```js
+import { generate2D } from '@nuthatch/math/generate2d'
+
+const { real } = generate2D({
+  type: 'chirp-cosine2d', rows: 16, cols: 16,
+  params: { chirpRateX: 1/16, chirpRateY: 1/16 }
+})
+const points = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]]
+console.table(points.map(([x, y]) => {
+  const i = (8 - y) * 16 + 8 + x
+  return { x, y, Cosine: real[i] }
+}))
+```
+
+<!-- shared:definition -->
+## Definition
+
+The **2D chirp (cosine)** extracts the real part of the complex chirp.
+
+```math
+f(x,y) = A_0 \cos\!\left[\pi\left(\alpha_x x'^2 + \alpha_y y'^2\right)\right]
+```
+
+where the rotated coordinates are
+
+$$x' = (x - x_0)\cos\theta + (y - y_0)\sin\theta$$
+$$y' = -(x - x_0)\sin\theta + (y - y_0)\cos\theta$$
+
+## Relationship to Complex Chirp
+
+The complex chirp $e^{\mathrm{i}\pi(\alpha_x x'^2 + \alpha_y y'^2)}$ has the following components.
+
+| Component                 | Formula                                    |
+| ------------------------- | ------------------------------------------ |
+| **Cosine** (real part)    | $\cos[\pi(\alpha_x x'^2 + \alpha_y y'^2)]$ |
+| **Sine** (imaginary part) | $\sin[\pi(\alpha_x x'^2 + \alpha_y y'^2)]$ |
+
+This function provides the cosine (real) component as a real-valued signal.
+
+## Behavior at the Center
+
+At the center point $(x_0, y_0)$, where $x' = y' = 0$, the value is
+
+$$f(x_0, y_0) = A_0 \cos(0) = A_0$$
+
+The cosine chirp equals $A_0$ at its center, unlike the sine chirp which is zero at center.
+
+## Instantaneous Frequency
+
+The phase is $\Phi(x',y') = \pi(\alpha_x x'^2 + \alpha_y y'^2)$, giving local spatial frequencies
+
+$$\xi'_{local} = \alpha_x x', \qquad \eta'_{local} = \alpha_y y'$$
+
+Signed frequency varies linearly with position. Larger $|\alpha|$ produces more closely spaced fringes.
+
+## Parameters and Numerical Limits
+
+Both rates may be positive, zero or negative. All parameters must be finite.
+Reversing both rates negates the sine output and leaves the cosine output
+unchanged. Equal nonzero rates give circular fringes for any rotation. The rate is a
+frequency slope in cycles per pixel², corresponding to $\pm1/a^2$ for a
+quadratic-phase width $a$.
+<!-- /shared -->
+
+See the [2D Chirp (Cosine) implementation](../src/signals/generators2d/complex.js) and the [2D generator guide](../GENERATORS_2D.md).
+
+<!-- Generated review from the Chirplet math audit -->
+
+---
+
+[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=chirp-cosine2d) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-25, for readability by GPT-6.1 Terra High on 2026-12-26, for editing by GPT-6.3 Astra Max on 2026-12-28.
+
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal2d:chirp-cosine2d). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-25.
+
+Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
+
+<!-- End generated review -->

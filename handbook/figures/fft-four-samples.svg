@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 400" font-family="system-ui, sans-serif">
+<title>Split the samples, then compare the four Fourier bins</title>
+<style>:root{--paper:#f9fafb;--ink:#374151;--curve:#3b82f6;--curve-label:#2563eb;--accent:#dc2626;--axis:#6b7280;--grid:#e5e7eb;--panel:#f3f4f6;--selection:#dbeafe;--histogram:#dbeafe;--selected-bin:#fee2e2}@media (prefers-color-scheme:dark){:root{--paper:#1f2937;--ink:#d1d5db;--curve:#60a5fa;--curve-label:#60a5fa;--accent:#f87171;--axis:#9ca3af;--grid:#374151;--panel:#111827;--selection:#1e3a8a;--histogram:#1e3a8a;--selected-bin:#7f1d1d}}#light:target~g{--paper:#f9fafb;--ink:#374151;--curve:#3b82f6;--curve-label:#2563eb;--accent:#dc2626;--axis:#6b7280;--grid:#e5e7eb;--panel:#f3f4f6;--selection:#dbeafe;--histogram:#dbeafe;--selected-bin:#fee2e2}#dark:target~g{--paper:#1f2937;--ink:#d1d5db;--curve:#60a5fa;--curve-label:#60a5fa;--accent:#f87171;--axis:#9ca3af;--grid:#374151;--panel:#111827;--selection:#1e3a8a;--histogram:#1e3a8a;--selected-bin:#7f1d1d}</style>
+<g id="light"/><g id="dark"/><g>
+<rect x="0" y="0" width="440" height="400" fill="var(--paper)" stroke="none"/>
+<text x="12" y="25" text-anchor="start" font-size="17" fill="var(--curve-label)" font-weight="700">Even indices</text>
+<text x="12" y="60" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">n=0</text>
+<text x="76" y="61" text-anchor="end" font-size="19" fill="var(--curve-label)" font-weight="700">4</text>
+<path d="M84,55 L141,55" fill="none" stroke="var(--curve)" stroke-width="1.8"/>
+<path d="M84,55 L141,96" fill="none" stroke="var(--curve)" stroke-width="1.8"/>
+<circle cx="84" cy="55" r="3" fill="var(--curve)"/>
+<circle cx="141" cy="55" r="3" fill="var(--curve)"/>
+<text x="151" y="61" text-anchor="start" font-size="19" fill="var(--curve-label)" font-weight="700">5</text>
+<text x="171" y="60" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">sum</text>
+<text x="12" y="101" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">n=2</text>
+<text x="76" y="102" text-anchor="end" font-size="19" fill="var(--curve-label)" font-weight="700">1</text>
+<path d="M84,96 L141,55" fill="none" stroke="var(--curve)" stroke-width="1.8"/>
+<path d="M84,96 L141,96" fill="none" stroke="var(--curve)" stroke-width="1.8"/>
+<circle cx="84" cy="96" r="3" fill="var(--curve)"/>
+<circle cx="141" cy="96" r="3" fill="var(--curve)"/>
+<text x="151" y="102" text-anchor="start" font-size="19" fill="var(--curve-label)" font-weight="700">3</text>
+<text x="171" y="101" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">diff.</text>
+<text x="232" y="25" text-anchor="start" font-size="17" fill="var(--accent)" font-weight="700">Odd indices</text>
+<text x="232" y="60" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">n=1</text>
+<text x="296" y="61" text-anchor="end" font-size="19" fill="var(--accent)" font-weight="700">2</text>
+<path d="M304,55 L361,55" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+<path d="M304,55 L361,96" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+<circle cx="304" cy="55" r="3" fill="var(--accent)"/>
+<circle cx="361" cy="55" r="3" fill="var(--accent)"/>
+<text x="371" y="61" text-anchor="start" font-size="19" fill="var(--accent)" font-weight="700">0</text>
+<text x="391" y="60" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">sum</text>
+<text x="232" y="101" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">n=3</text>
+<text x="296" y="102" text-anchor="end" font-size="19" fill="var(--accent)" font-weight="700">−2</text>
+<path d="M304,96 L361,55" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+<path d="M304,96 L361,96" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+<circle cx="304" cy="96" r="3" fill="var(--accent)"/>
+<circle cx="361" cy="96" r="3" fill="var(--accent)"/>
+<text x="371" y="102" text-anchor="start" font-size="19" fill="var(--accent)" font-weight="700">4</text>
+<text x="391" y="101" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">diff.</text>
+<path d="M218,9 L218,114" fill="none" stroke="var(--grid)" stroke-width="1.5"/>
+<path d="M12,124 L428,124" fill="none" stroke="var(--grid)" stroke-width="1.5"/>
+<text x="12" y="151" text-anchor="start" font-size="17" fill="var(--ink)" font-weight="700">Fourier bins before division by 2</text>
+<path d="M18,279 L257,279" fill="none" stroke="var(--axis)" stroke-width="1.5"/>
+<path d="M134,392 L134,169" fill="none" stroke="var(--axis)" stroke-width="1.5"/>
+<text x="142" y="204" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">Im</text>
+<text x="236" y="301" text-anchor="start" font-size="15" fill="var(--ink)" font-weight="400">Re</text>
+<text x="126" y="299" text-anchor="end" font-size="15" fill="var(--ink)" font-weight="400">0</text>
+<polyline points="234.00,279.00 233.94,275.51 233.76,272.02 233.45,268.55 233.03,265.08 232.48,261.64 231.81,258.21 231.03,254.81 230.13,251.44 229.11,248.10 227.97,244.80 226.72,241.54 225.35,238.33 223.88,235.16 222.29,232.05 220.60,229.00 218.80,226.01 216.90,223.08 214.90,220.22 212.80,217.43 210.60,214.72 208.31,212.09 205.93,209.53 203.47,207.07 200.91,204.69 198.28,202.40 195.57,200.20 192.78,198.10 189.92,196.10 186.99,194.20 184.00,192.40 180.95,190.71 177.84,189.12 174.67,187.65 171.46,186.28 168.20,185.03 164.90,183.89 161.56,182.87 158.19,181.97 154.79,181.19 151.36,180.52 147.92,179.97 144.45,179.55 140.98,179.24 137.49,179.06 134.00,179.00 130.51,179.06 127.02,179.24 123.55,179.55 120.08,179.97 116.64,180.52 113.21,181.19 109.81,181.97 106.44,182.87 103.10,183.89 99.80,185.03 96.54,186.28 93.33,187.65 90.16,189.12 87.05,190.71 84.00,192.40 81.01,194.20 78.08,196.10 75.22,198.10 72.43,200.20 69.72,202.40 67.09,204.69 64.53,207.07 62.07,209.53 59.69,212.09 57.40,214.72 55.20,217.43 53.10,220.22 51.10,223.08 49.20,226.01 47.40,229.00 45.71,232.05 44.12,235.16 42.65,238.33 41.28,241.54 40.03,244.80 38.89,248.10 37.87,251.44 36.97,254.81 36.19,258.21 35.52,261.64 34.97,265.08 34.55,268.55 34.24,272.02 34.06,275.51 34.00,279.00 34.06,282.49 34.24,285.98 34.55,289.45 34.97,292.92 35.52,296.36 36.19,299.79 36.97,303.19 37.87,306.56 38.89,309.90 40.03,313.20 41.28,316.46 42.65,319.67 44.12,322.84 45.71,325.95 47.40,329.00 49.20,331.99 51.10,334.92 53.10,337.78 55.20,340.57 57.40,343.28 59.69,345.91 62.07,348.47 64.53,350.93 67.09,353.31 69.72,355.60 72.43,357.80 75.22,359.90 78.08,361.90 81.01,363.80 84.00,365.60 87.05,367.29 90.16,368.88 93.33,370.35 96.54,371.72 99.80,372.97 103.10,374.11 106.44,375.13 109.81,376.03 113.21,376.81 116.64,377.48 120.08,378.03 123.55,378.45 127.02,378.76 130.51,378.94 134.00,379.00 137.49,378.94 140.98,378.76 144.45,378.45 147.92,378.03 151.36,377.48 154.79,376.81 158.19,376.03 161.56,375.13 164.90,374.11 168.20,372.97 171.46,371.72 174.67,370.35 177.84,368.88 180.95,367.29 184.00,365.60 186.99,363.80 189.92,361.90 192.78,359.90 195.57,357.80 198.28,355.60 200.91,353.31 203.47,350.93 205.93,348.47 208.31,345.91 210.60,343.28 212.80,340.57 214.90,337.78 216.90,334.92 218.80,331.99 220.60,329.00 222.29,325.95 223.88,322.84 225.35,319.67 226.72,316.46 227.97,313.20 229.11,309.90 230.13,306.56 231.03,303.19 231.81,299.79 232.48,296.36 233.03,292.92 233.45,289.45 233.76,285.98 233.94,282.49 234.00,279.00" stroke="var(--axis)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<path d="M134,279 L194,279" fill="none" stroke="var(--curve)" stroke-width="3"/>
+<path d="M194,199 L194,359" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+<text x="164" y="272" text-anchor="middle" font-size="16" fill="var(--curve-label)" font-weight="700">3</text>
+<path d="M134,279 L194,199" fill="none" stroke="var(--ink)" stroke-width="1.7"/>
+<text x="200" y="258" text-anchor="start" font-size="16" fill="var(--accent)" font-weight="700">+4</text>
+<circle cx="194" cy="199" r="5" fill="var(--accent)"/>
+<path d="M203,199 L272,199" fill="none" stroke="var(--axis)" stroke-width="1.2"/>
+<text x="281" y="195" text-anchor="start" font-size="17" fill="var(--ink)" font-weight="700">Bin 3</text>
+<text x="281" y="218" text-anchor="start" font-size="17" fill="var(--ink)" font-weight="400">(3, 4)</text>
+<circle cx="234" cy="279" r="5" fill="var(--curve)"/>
+<path d="M243,279 L272,279" fill="none" stroke="var(--axis)" stroke-width="1.2"/>
+<text x="281" y="275" text-anchor="start" font-size="17" fill="var(--ink)" font-weight="700">Bins 0 and 2</text>
+<text x="281" y="298" text-anchor="start" font-size="17" fill="var(--ink)" font-weight="400">(5, 0)</text>
+<path d="M134,279 L194,359" fill="none" stroke="var(--ink)" stroke-width="1.7"/>
+<text x="200" y="310" text-anchor="start" font-size="16" fill="var(--accent)" font-weight="700">−4</text>
+<circle cx="194" cy="359" r="5" fill="var(--accent)"/>
+<path d="M203,359 L272,359" fill="none" stroke="var(--axis)" stroke-width="1.2"/>
+<text x="281" y="355" text-anchor="start" font-size="17" fill="var(--ink)" font-weight="700">Bin 1</text>
+<text x="281" y="378" text-anchor="start" font-size="17" fill="var(--ink)" font-weight="400">(3, −4)</text>
+</g>
+</svg>

@@ -75,7 +75,8 @@
   ],
   "scripts": {
     "build:wasm": "sh build-wasm.sh",
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/*.test.js handbook/*.test.mjs",
+    "test:handbook": "node --test handbook/examples.test.mjs",
     "check:install": "node verify-install.mjs",
     "check:methods": "python3 methods/bessel/generate.py --check && python3 methods/bessel/verify.py && node methods/bessel/ranges.mjs --check && python3 methods/edge/generate.py --check && python3 methods/edge/verify.py && node methods/tridiagonal/check.mjs",
     "example": "node examples/optics.mjs && node examples/signals.mjs",

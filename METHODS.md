@@ -14,6 +14,10 @@ This history explains the relationship among the projects. We do not have a comp
 
 ## Inspect a numerical method
 
+### Gaussian width and shape
+
+The [Gaussian article](handbook/gaussian.md) uses the Gaussian convention in Jack D. Gaskill’s [*Linear Systems, Fourier Transforms, and Optics*](https://www.wiley-vch.de/en/areas-interest/engineering/linear-systems-fourier-transforms-and-optics-978-0-471-29288-3). Roger L. Easton Jr. describes the generalized shape in Chapter 6 of [*Fourier Methods in Imaging*](https://onlinelibrary.wiley.com/doi/book/10.1002/9780470660102). The [signal generator](src/signals/generators/kernels.js) follows the earlier SignalShow convention and evaluates the formula directly. Taking the absolute value before the power extends the symmetric curve to fractional exponents. For exponent 2, matching the exponent to that of a normal density gives a width parameter of √(2π) times the standard deviation. The [edge generator](handbook/slanted-edge.md) takes the standard deviation itself.
+
 ### Bessel functions and circular diffraction
 
 We derived the approximations for J₀ and J₁ from [the defining series](https://dlmf.nist.gov/10.2.E2) and the differential equation. The [derivation and generator](methods/bessel/README.md) explain the choices of intervals and polynomial degrees. They include a way to reproduce the coefficients without another Bessel implementation.
