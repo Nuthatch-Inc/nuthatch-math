@@ -25,6 +25,7 @@ import { constantParameters } from '../signals/generators/constantParameters.js'
 import { DaubechiesWaveletFunctionTerm1D, SymletWaveletFunctionTerm1D } from '../signals/generators/wavelets.js';
 import { validatedChirpParams } from '../signals/generators/chirpParameters.js';
 import { squareWaveFloat32Interval, squareWaveParameters } from '../signals/generators/squareWaveShape.js';
+import { sawtoothReset } from '../signals/generators/waves.js';
 
 const EMPTY_WAVELET_TABLE = { data: new Float32Array(1), width: 1 };
 const waveletTables = new WeakMap();
@@ -62,6 +63,55 @@ const sincWidth16 = params => sincParameters(params, 16);
 const sincConvention = params => Number(params.convention === 'unnormalized');
 const phaseTurns = params => params.phase / (2 * Math.PI);
 
+// A direct division and a multiplication by a rounded reciprocal can
+// disagree after Chrome reuses a shader. Supply one slope for every draw.
+// The second component preserves the rounding error, including for a line
+// that contributes to a phase expression.
+function lineUniforms(amplitude, width) {
+  const slope = amplitude / width;
+  const high = Math.fround(slope);
+  // Keep the direct ratio for slopes outside the normal Float32 range.
+  if (!Number.isFinite(high) || Math.abs(high) < 2 ** -126) return null;
+  return { high, low: slope - high };
+}
+
+// Return a closest slope with denominator at most limit. The last
+// continued-fraction convergent and the farthest allowed intermediate
+// fraction bracket the requested slope. Their cross product is ±1 and
+// their denominators sum to more than limit, so no allowed fraction
+// lies between them. This matters when a wave has thousands of jumps.
+function nearestSlope(slope, limit) {
+  let a = 0, b = 1, c = 1, d = 0;
+  let value = slope;
+  while (true) {
+    const quotient = Math.floor(value);
+    const next = b + quotient * d;
+    if (next > limit) break;
+    const numerator = a + quotient * c;
+    a = c; b = d;
+    c = numerator; d = next;
+    if (value === quotient) return [c, d];
+    value = 1 / (value - quotient);
+  }
+  const k = Math.floor((limit - b) / d);
+  const p = a + k * c, q = b + k * d;
+  return Math.abs(slope - p/q) < Math.abs(slope - c/d) ? [p, q] : [c, d];
+}
+
+// The integer cross product orders nearby pixel directions. Only a
+// collinear pixel needs the original unrounded angle to resolve its side.
+export function angularBoundaryRay(center, extent) {
+  const angle = Math.max(-180, Math.min(180, center)) * (Math.PI / 180);
+  const x = Math.cos(angle), y = Math.sin(angle);
+  const steep = Math.abs(y) > Math.abs(x);
+  const slope = Math.abs(steep ? x / y : y / x);
+  const [numerator, denominator] = nearestSlope(slope, extent);
+  const rx = (x < 0 ? -1 : 1) * (steep ? numerator : denominator);
+  const ry = (y < 0 ? -1 : 1) * (steep ? denominator : numerator);
+  const degrees = Math.atan2(ry, rx) * (180 / Math.PI);
+  return [rx, ry, Math.sign(degrees - center)];
+}
+
 // The shader's integer IDs are stable. Each row pairs its reader with the
 // source of u_params.w and u_aux.x, when that generator uses those uniforms.
 function polarGenerator(id, read, extraField, auxiliaryField) {
@@ -82,7 +132,7 @@ const polarGenerators = {
   'abs-monomial': polarGenerator(12, polynomialParameters, 'exponent'),
   stepExponential: polarGenerator(13, stepExponentialParameters),
   zero: polarGenerator(14, params => params || {}),
-  'sawtooth-wave': polarGenerator(15, sinusoidParameters, phaseTurns),
+  'sawtooth-wave': polarGenerator(15, sinusoidParameters),
   'triangle-wave': polarGenerator(16, sinusoidParameters, phaseTurns),
   stairstep: polarGenerator(17, stairstepParameters),
   'square-wave': polarGenerator(18, squareWaveParameters),
@@ -141,7 +191,8 @@ export function polarGeneratorUniforms(dimDef, complexFactors) {
   let width = Object.hasOwn(GENERATOR_WIDTH_DEFAULTS, type) ? generatorWidth(type, params.width) : params.width ?? 1.0;
   // Only direction matters for these discontinuities. Pack it exactly so
   // a negative Float64 subnormal cannot become -0 and reverse in Float32.
-  if (type === 'step' || type === 'signum') width = width < 0 ? -1 : 1;
+  const signOnly = type === 'step' || type === 'signum';
+  if (signOnly) width = width < 0 ? -1 : 1;
   // Sampled impulses use the same nearest-integer contract as 1D generation.
   // GLSL round() leaves half ties implementation-dependent; resolve authored
   // parameters once before conversion to float uniforms.
@@ -159,7 +210,14 @@ export function polarGeneratorUniforms(dimDef, complexFactors) {
     ? polarSinusoidOrigin(params) : null;
 
   const haar = type === 'haar-wavelet' ? haarBoundaries(center, width, true) : null;
-  const square = type === 'square-wave' ? squareWaveFloat32Interval(params) : null;
+  const reset = type === 'sawtooth-wave' ? sawtoothReset(params) : null;
+  const edges = type === 'square-wave' ? [] : reset ? [reset] : null;
+  const square = type === 'square-wave' ? squareWaveFloat32Interval(params, edges) : null;
+  const line = type === 'line' ? lineUniforms(amplitude, width) : null;
+  const centerTail = line && Number.isFinite(Math.fround(center))
+    ? center - Math.fround(center) : null;
+  const amplitudeTail = signOnly || type === 'constant' || type === 'complex-constant'
+    ? amplitude - Math.fround(amplitude) : null;
   const channelMode = complexFactors
     ? getTermChannelMode(numericalGenerators1D[type], params, dimDef?.isImaginary) : 'real';
   return {
@@ -168,9 +226,14 @@ export function polarGeneratorUniforms(dimDef, complexFactors) {
     table: type === 'symlet-wavelet' || (type === 'daubechies-wavelet' && params.order !== 1)
       ? waveletTable(type, params.order) : EMPTY_WAVELET_TABLE,
     amplitude: square?.amplitude ?? amplitude, width,
-    center: square?.start ?? haar?.start ?? phaseOffset?.high ?? center,
-    extra: square?.end ?? haar?.midpoint ?? shaderParameter(params, extraField),
-    aux0: square?.startSide ?? haar?.end ?? phaseOffset?.quadrant ?? shaderParameter(params, auxiliaryField),
-    aux1: square?.endSide ?? phaseOffset?.low ?? 0,
+    edges: edges?.length ? edges : undefined,
+    periodicCenter: edges?.length ? center : undefined,
+    center: square?.start ?? reset?.coordinate ?? haar?.start ?? phaseOffset?.high ?? center,
+    // Sinusoid phase is already in the shifted origin and quadrant.
+    // The remaining slot can carry the low part of the authored period.
+    extra: phaseOffset ? width - floatWidth
+      : centerTail ?? square?.end ?? haar?.midpoint ?? shaderParameter(params, extraField),
+    aux0: line?.high ?? amplitudeTail ?? square?.startSide ?? haar?.end ?? phaseOffset?.quadrant ?? shaderParameter(params, auxiliaryField),
+    aux1: line?.low ?? square?.endSide ?? phaseOffset?.low ?? 0,
   };
 }

@@ -1,18 +1,30 @@
 import { RADIAL_STAIRSTEP_GLSL } from '../radialStairstep.js';
 import { RADIAN_PHASOR_GLSL } from './trigonometry.js';
 import { PHASE_PRODUCT_GLSL } from './phaseProduct.js';
-import { NORMALIZED_SINC_GLSL } from '../gpuRuntime/reducedPhasorGLSL.js';
+import { SMALL_COMPONENT_GLSL } from '../gpuRuntime/scaledComplexGLSL.js';
+import { NORMALIZED_SINC_GLSL, POLAR_PHASOR_GLSL } from '../gpuRuntime/reducedPhasorGLSL.js';
 import { BESSEL_J0_GLSL, BESSEL_J1_GLSL } from '../signals/generators2d/radialBesselGLSL.js';
 import { BESSEL_JN_GLSL } from './bessel.js';
 import { GAUSSIAN_DERIVATIVE_NORMALIZATION } from '../signals/generators/gaussianDerivativeConstants.js';
 // Full-length Cartesian factors contain the exact sample for each pixel. Raw
 // callers may also provide shorter factors sampled across the same image.
 const CARTESIAN_FACTOR_GLSL = `
-float cartesianFactor(highp sampler2D samples, float pixel, float dimension) {
-    if (textureSize(samples, 0).x == int(dimension)) {
-        return texelFetch(samples, ivec2(int(pixel), 0), 0).r;
+float cartesianFactor(highp sampler2D samples, float pixel, float dimension, int row) {
+    int width = textureSize(samples, 0).x;
+    if (width == int(dimension)) {
+        return texelFetch(samples, ivec2(int(pixel), row), 0).r;
     }
-    return texture(samples, vec2(pixel / dimension, 0.5)).r;
+    // Texel position = pixel * width / dimension - 1/2. Pixel centers
+    // are half integers. Keep the fraction exact until the final division
+    // so long profiles retain the interpolation weight and exact knots.
+    int span = 2 * int(dimension);
+    int position = max(0, int(2.0 * pixel) * width - int(dimension));
+    int left = position / span;
+    float first = texelFetch(samples, ivec2(left, row), 0).r;
+    int remainder = position - left * span;
+    if (remainder == 0 || left == width - 1) return first;
+    float weight = float(remainder) / float(span);
+    return mix(first, texelFetch(samples, ivec2(left + 1, row), 0).r, weight);
 }`;
 
 /**
@@ -82,13 +94,13 @@ void main() {
     }
 
     // A varies with X (u), row 0
-    float valA = cartesianFactor(u_texA, dataX, u_dimX);
+    float valA = cartesianFactor(u_texA, dataX, u_dimX, 0);
     // B varies with Y (v), row 0
-    float valB = cartesianFactor(u_texB, dataY, u_dimY);
+    float valB = cartesianFactor(u_texB, dataY, u_dimY, 0);
 
     if (u_phaseFactors) {
-        float lowA = texelFetch(u_texA, ivec2(int(dataX), 1), 0).r;
-        float lowB = texelFetch(u_texB, ivec2(int(dataY), 1), 0).r;
+        float lowA = cartesianFactor(u_texA, dataX, u_dimX, 1);
+        float lowB = cartesianFactor(u_texB, dataY, u_dimY, 1);
         outColor = vec4(phaseProduct(vec2(valA, lowA), vec2(valB, lowB)), 0.0, 1.0);
         return;
     }
@@ -105,10 +117,12 @@ void main() {
  */
 export const FS_CARTESIAN_COMPLEX = `#version 300 es
 precision highp float;
-uniform sampler2D u_texRealA; // Real part of A (X dimension)
-uniform sampler2D u_texImagA; // Imaginary part of A (X dimension)
-uniform sampler2D u_texRealB; // Real part of B (Y dimension)
-uniform sampler2D u_texImagB; // Imaginary part of B (Y dimension)
+precision highp int;
+${PHASE_PRODUCT_GLSL}
+uniform highp sampler2D u_texRealA; // Real part of A (X dimension)
+uniform highp sampler2D u_texImagA; // Imaginary part of A (X dimension)
+uniform highp sampler2D u_texRealB; // Real part of B (Y dimension)
+uniform highp sampler2D u_texImagB; // Imaginary part of B (Y dimension)
 uniform float u_dimX;     // Actual data width
 uniform float u_dimY;     // Actual data height
 uniform vec2 u_storageSize;
@@ -147,20 +161,13 @@ void main() {
     }
 
     // A components vary with X (u)
-    float Ar = cartesianFactor(u_texRealA, dataX, u_dimX);
-    float Ai = cartesianFactor(u_texImagA, dataX, u_dimX);
+    float Ar = cartesianFactor(u_texRealA, dataX, u_dimX, 0);
+    float Ai = cartesianFactor(u_texImagA, dataX, u_dimX, 0);
     // B components vary with Y (v)
-    float Br = cartesianFactor(u_texRealB, dataY, u_dimY);
-    float Bi = cartesianFactor(u_texImagB, dataY, u_dimY);
+    float Br = cartesianFactor(u_texRealB, dataY, u_dimY, 0);
+    float Bi = cartesianFactor(u_texImagB, dataY, u_dimY, 0);
 
-    // Complex multiplication: (Ar + i*Ai) * (Br + i*Bi)
-    // Real = Ar*Br - Ai*Bi
-    // Imag = Ar*Bi + Ai*Br
-    float realResult = Ar * Br - Ai * Bi;
-    float imagResult = Ar * Bi + Ai * Br;
-
-    // Output: R = real, G = imag, B = 0, A = 1
-    outColor = vec4(realResult, imagResult, 0.0, 1.0);
+    outColor = vec4(complexProduct(vec2(Ar, Ai), vec2(Br, Bi)), 0.0, 1.0);
 }`;
 
 /**
@@ -176,17 +183,27 @@ void main() {
 // A represented sample must keep its exact table entry. Native length()
 // and atan() can miss integer radii and diagonal angles by several ulps.
 const POLAR_LATTICE_GLSL = `
-float polarRadius(float radiusSquared) {
-    float r = sqrt(radiusSquared);
-    float nearest = floor(r + 0.5);
-    return nearest * nearest == radiusSquared ? nearest : r;
+precision highp int;
+${PHASE_PRODUCT_GLSL}
+
+uint squaredRadius(vec2 pos) {
+    // Preserve the integer sum before the first floating-point rounding.
+    // For example, 4096² + 1 and 4096² round to the same Float32.
+    uvec2 p = uvec2(abs(pos));
+    return p.x * p.x + p.y * p.y;
 }
 
-float polarDegrees(vec2 pos) {
-    if (pos.y == 0.0) return pos.x < 0.0 ? 180.0 : 0.0;
-    if (pos.x == 0.0) return sign(pos.y) * 90.0;
-    if (abs(pos.x) == abs(pos.y)) return sign(pos.y) * (pos.x > 0.0 ? 45.0 : 135.0);
-    return atan(pos.y, pos.x) * (180.0 / 3.14159265359);
+vec2 polarRadius(vec2 pos) {
+    uint n = squaredRadius(pos);
+    float radiusSquared = float(n);
+    float r = sqrt(radiusSquared);
+    uint nearest = uint(r + 0.5);
+    if (nearest * nearest == n) return vec2(float(nearest), 0.0);
+    // Chrome on Metal can use different sqrt approximations on a later draw.
+    // Recover r*r - radiusSquared before rounding the square. One Newton
+    // correction keeps the side of a nearby Step boundary reproducible.
+    float residual = phaseProductTail(r, r, radiusSquared) - float(int(n - uint(radiusSquared)));
+    return phaseSum(r, -residual / (2.0 * r));
 }
 `;
 
@@ -199,22 +216,20 @@ const POLAR_MIDPOINTS = Array.from({ length: 180 }, (_, j) => {
     return `vec2(${whole}.0, ${(slope - whole).toPrecision(17)})`;
 }).join(',\n    ');
 
-// Return the lower index and the signed distance from the midpoint.
-// A single Float32 index can turn a small nonzero sample into zero when
-// two adjacent samples have opposite signs. See the polar grid regression.
-const POLAR_THETA_INDEX_GLSL = `
+// Both continuous functions and sampled factors need the same direction.
+// Keep the exact eighth-degree tick separate from the small offset in turns.
+const POLAR_DIRECTION_GLSL = `
 ${POLAR_LATTICE_GLSL}
-precision highp int;
 const vec2 polarMidpoints[180] = vec2[180](
     ${POLAR_MIDPOINTS}
 );
-vec2 polarThetaIndex(vec2 pos, int sampleCount) {
+vec3 polarDirection(vec2 pos, bool fineOffset) {
     vec2 p = abs(pos);
     float x = max(p.x, p.y), y = min(p.x, p.y);
     // One turn is 2880 eighth-degree ticks. Preserve axes, diagonals
     // and the origin exactly. The centered negative X axis uses +180°.
     int ticks = y == 0.0 ? 0 : 360;
-    float offset = 0.0;
+    vec2 offset = vec2(0.0);
     if (y > 0.0 && y < x) {
         // Native atan only selects a nearby direction. Resolve the small
         // angle from it using tan(a-b) and atan(t) = t - t³/3 + O(t⁵).
@@ -224,54 +239,110 @@ vec2 polarThetaIndex(vec2 pos, int sampleCount) {
         float t = (float(crossHigh) - slope.y * x)
                 / (65536.0 * x + (slope.x + slope.y) * y);
         ticks = 2 * j + 1;
-        offset = (t / 6.283185307179586) * (1.0 - t * t / 3.0);
+        offset.x = (t / 6.283185307179586) * (1.0 - t * t / 3.0);
+        if (fineOffset) {
+            // Preserve the displacement for a steep slope, a short period
+            // or cancellation between samples. Two valid GPU divisions can
+            // differ by an ulp. Correct the quotient before using it in the
+            // series, then convert to turns with a split 1/(2π).
+            vec2 top = phaseAdd(vec2(float(crossHigh), 0.0), -phaseProduct(vec2(x, 0.0), vec2(slope.y, 0.0)));
+            vec2 bottom = phaseAdd(vec2(65536.0*x, 0.0), phaseProduct(vec2(y, 0.0), slope));
+            vec2 error = phaseAdd(top, -phaseProduct(vec2(t, 0.0), bottom));
+            vec2 ratio = phaseSum(t, error.x / bottom.x);
+            float square = ratio.x * ratio.x;
+            float correction = ratio.x * square * (-1.0/3.0 + square/5.0);
+            vec2 angle = phaseSum(ratio.x, ratio.y + correction);
+            offset = phaseProduct(angle, vec2(0.15915493667125702, 6.420638326565253e-9));
+        }
     }
     if (p.y > p.x) { ticks = 720 - ticks; offset = -offset; }
     if (pos.x < 0.0) { ticks = 1440 - ticks; offset = -offset; }
     if (pos.y < 0.0) { ticks = -ticks; offset = -offset; }
+    return vec3(float(ticks), offset);
+}
+`;
+
+// The first component is the lower table index. The other two give the
+// signed distance from the midpoint, retaining the low part of the angle.
+const POLAR_THETA_INDEX_GLSL = `
+${POLAR_DIRECTION_GLSL}
+vec3 polarThetaIndex(vec2 pos, int sampleCount) {
+    vec3 direction = polarDirection(pos, true);
+    int ticks = int(direction.x);
     // Full-circle samples omit +180°. A corner grid includes 0° and 90°.
     // Raw callers can pass a different number of samples along either grid.
     int count = u_zeroCentered == 1 ? sampleCount : 4 * (sampleCount - 1);
     if (u_zeroCentered == 1) ticks += 1440;
     int scaled = ticks * count;
     int lower = scaled / 2880;
-    float d = float(scaled - lower * 2880 - 1440) / 2880.0 + float(count) * offset;
-    float shift = floor(d + 0.5);
-    return vec2(float(lower) + shift, d - shift);
+    float numerator = float(scaled - lower * 2880 - 1440);
+    float fraction = numerator / 2880.0;
+    // On the usual quarter-degree grid the tick is a midpoint or a knot.
+    // For other spacings recover the remainder of the division as well.
+    float error = count == 1440 ? 0.0 : -phaseProductTail(fraction, 2880.0, numerator) / 2880.0;
+    vec2 d = phaseAdd(vec2(fraction, error), phaseProduct(vec2(float(count), 0.0), direction.yz));
+    float shift = floor(d.x);
+    float part = d.x - shift;
+    if (part > 0.5 || (part == 0.5 && d.y >= 0.0)) shift += 1.0;
+    return vec3(float(lower) + shift, d.x - shift, d.y);
 }
 `;
 
 // A polar factor is a numeric table. Hardware LINEAR filtering may round its
 // fractional weight to 1/256, even when the stored samples are full Float32.
 const POLAR_SAMPLE_GLSL = `
-float samplePolarFactor(highp sampler2D samples, vec2 index) {
+${SMALL_COMPONENT_GLSL}
+// A radius just below a knot can round up to that knot. Use the tail
+// both to choose the interval and to interpolate within it.
+vec3 polarRadiusIndex(vec2 radius) {
+    float lower = floor(radius.x);
+    if (radius.x == lower && radius.y < 0.0) lower -= 1.0;
+    return vec3(lower, radius.x - (lower + 0.5), radius.y);
+}
+
+bool smallPolarPair(float a, float b) {
+    return max(abs(a), abs(b)) < 5.048709793414476e-29; // 2^-94
+}
+
+vec2 interpolatePolarPair(vec2 a, vec2 b, vec2 fromMidpoint) {
+    // The weighted terms can both fall below the GPU's normal range even
+    // when the interpolated value is normal. Lift the pair before weighting.
+    bool lift = smallPolarPair(a.x, b.x);
+    if (lift) {
+        a = scaleUp32(a);
+        b = scaleUp32(b);
+    }
+    // Halve before subtraction to keep opposite large samples in range.
+    vec2 mid = phaseAdd(0.5 * a, 0.5 * b);
+    vec2 slope = phaseAdd(0.5 * b, -0.5 * a);
+    vec2 value = phaseAdd(mid, phaseProduct(slope, 2.0 * fromMidpoint));
+    return lift ? scaleDown32(value) : value;
+}
+
+float samplePolarFactor(highp sampler2D samples, vec3 index) {
     int last = textureSize(samples, 0).x - 1;
     int lower = clamp(int(index.x), 0, last);
-    float first = texelFetch(samples, ivec2(lower, 0), 0).r;
-    if (index.x < 0.0 || lower == last || index.y == -0.5) return first;
-    float second = texelFetch(samples, ivec2(lower + 1, 0), 0).r;
-    // Near cancellation, adding the offset to 0.5 can erase its sign.
-    // Halve the samples first so even their difference stays in range.
-    float d = index.y;
-    if (abs(d) < 0.25 && sign(first) != sign(second)) {
-        return (0.5 * first + 0.5 * second) + (2.0 * d) * (0.5 * second - 0.5 * first);
+    float a = texelFetch(samples, ivec2(lower, 0), 0).r;
+    if (index.x < 0.0 || lower == last || index.yz == vec2(-0.5, 0.0)) return a;
+    float b = texelFetch(samples, ivec2(lower + 1, 0), 0).r;
+    if (floatBitsToUint(a) == floatBitsToUint(b)) return a;
+    // Rounding the interpolation weight can erase a small nonzero result
+    // anywhere in the interval, including next to a knot.
+    if (sign(a) != sign(b) || smallPolarPair(a, b)) {
+        return interpolatePolarPair(vec2(a, 0.0), vec2(b, 0.0), index.yz).x;
     }
-    return mix(first, second, d + 0.5);
-}
-float samplePolarFactor(highp sampler2D samples, float index) {
-    float position = clamp(index, 0.0, float(textureSize(samples, 0).x - 1));
-    int lower = int(floor(position));
-    float first = texelFetch(samples, ivec2(lower, 0), 0).r;
-    float weight = fract(position);
-    if (weight == 0.0) return first;
-    return mix(first, texelFetch(samples, ivec2(lower + 1, 0), 0).r, weight);
+    // For like signs, use the distance from the nearer endpoint.
+    return index.y <= 0.0 ? mix(a, b, (0.5 + index.y) + index.z)
+                          : mix(b, a, (0.5 - index.y) - index.z);
 }
 `;
 
 export const FS_POLAR = `#version 300 es
 precision highp float;
-uniform sampler2D u_texA; // R component
-uniform sampler2D u_texB; // Theta component
+precision highp int;
+uniform highp sampler2D u_texA; // R component
+uniform highp sampler2D u_texB; // Theta component
+uniform bool u_phaseFactors;
 uniform float u_dimX;     // Actual data width (image width)
 uniform float u_dimY;     // Actual data height (image height)
 uniform vec2 u_storageSize;
@@ -285,6 +356,22 @@ out vec4 outColor;
 
 ${POLAR_THETA_INDEX_GLSL}
 ${POLAR_SAMPLE_GLSL}
+
+// Keep both rows of a phase table through interpolation. A weighted sum
+// of two rounded, large angles can lose the entire change between them.
+vec2 phaseSample(highp sampler2D samples, int i) {
+    return vec2(texelFetch(samples, ivec2(i, 0), 0).r, texelFetch(samples, ivec2(i, 1), 0).r);
+}
+vec2 interpolatePhase(highp sampler2D samples, int lower, vec2 fromMidpoint) {
+    int last = textureSize(samples, 0).x - 1;
+    if (lower < 0) return phaseSample(samples, 0);
+    if (lower >= last) return phaseSample(samples, last);
+    vec2 a = phaseSample(samples, lower);
+    if (fromMidpoint == vec2(-0.5, 0.0)) return a;
+    vec2 b = phaseSample(samples, lower + 1);
+    if (a == b) return a;
+    return interpolatePolarPair(a, b, fromMidpoint);
+}
 
 void main() {
     // Address storage fragments, then convert to logical screen-row coordinates.
@@ -345,8 +432,15 @@ void main() {
         maxR = length(vec2(u_dimX, u_dimY));
     }
 
-    vec2 theta = polarThetaIndex(pos, textureSize(u_texB, 0).x);
-    float valR = samplePolarFactor(u_texA, polarRadius(dot(pos, pos)));
+    vec3 theta = polarThetaIndex(pos, textureSize(u_texB, 0).x);
+    vec3 radius = polarRadiusIndex(polarRadius(pos));
+    if (u_phaseFactors) {
+        vec2 r = interpolatePhase(u_texA, int(radius.x), radius.yz);
+        vec2 t = interpolatePhase(u_texB, int(theta.x), theta.yz);
+        outColor = vec4(phaseProduct(r, t), 0.0, 1.0);
+        return;
+    }
+    float valR = samplePolarFactor(u_texA, radius);
     float valTh = samplePolarFactor(u_texB, theta);
 
     float prod = valR * valTh;
@@ -426,18 +520,14 @@ void main() {
         pos = vec2(float(col), signalY);
     }
 
-    float r = polarRadius(dot(pos, pos));
-    vec2 theta = polarThetaIndex(pos, textureSize(u_texRealB, 0).x);
+    vec3 r = polarRadiusIndex(polarRadius(pos));
+    vec3 theta = polarThetaIndex(pos, textureSize(u_texRealB, 0).x);
     float Rr = samplePolarFactor(u_texRealA, r);
     float Ri = samplePolarFactor(u_texImagA, r);
     float Thr = samplePolarFactor(u_texRealB, theta);
     float Thi = samplePolarFactor(u_texImagB, theta);
 
-    // Complex multiplication: (Rr + i*Ri) * (Thr + i*Thi)
-    float realResult = Rr * Thr - Ri * Thi;
-    float imagResult = Rr * Thi + Ri * Thr;
-
-    outColor = vec4(realResult, imagResult, 0.0, 1.0);
+    outColor = vec4(complexProduct(vec2(Rr, Ri), vec2(Thr, Thi)), 0.0, 1.0);
 }`;
 
 /**
@@ -503,6 +593,9 @@ precision highp int;
 uniform int u_radialChirpPeriod;
 uniform int u_angularChirpTable;
 uniform vec2 u_chirpQuadrants;
+uniform vec4 u_jumpA;
+uniform vec4 u_jumpB;
+uniform bool u_phaseFactors;
 uniform vec4 u_angularStepsLow;
 uniform vec4 u_angularStepsHigh;
 uniform float u_dimX;
@@ -513,8 +606,8 @@ uniform int u_zeroCentered;
 uniform int u_yAxisImageMode; // 0 = math Y up, 1 = image Y down
 uniform int u_funcIdA;
 uniform int u_funcIdB;
-uniform sampler2D u_waveletA;
-uniform sampler2D u_waveletB;
+uniform highp sampler2D u_waveletA;
+uniform highp sampler2D u_waveletB;
 uniform int u_forceImagA;
 uniform int u_forceImagB;
 uniform vec4 u_paramsA;
@@ -526,7 +619,7 @@ out vec4 outColor;
 
 #define PI 3.14159265359
 
-${POLAR_LATTICE_GLSL}
+${POLAR_DIRECTION_GLSL}
 
 // An all-ones exponent marks infinity or NaN. On ANGLE Metal, using
 // isnan/isinf here changed even finite chirp results when the program was relinked.
@@ -598,40 +691,86 @@ float centeredPeriodicPositionV1(float x, float center, float width, float phase
     return wrapped;
 }
 
-float centeredPeriodicResidueV1(float value, float period) {
-    float remainder = value - trunc(value / period) * period;
-    if (remainder >= 0.5 * period) return remainder - period;
-    if (remainder < -0.5 * period) return remainder + period;
-    return remainder;
+float edgeWord(highp sampler2D edges, int index) {
+    int w = textureSize(edges, 0).x;
+    return texelFetch(edges, ivec2(index % w, index / w), 0).r;
 }
 
-float addPeriodicOffsetsV1(float a, float b, float halfPeriod) {
-    // Near a full turn, each distance from a half-turn retains the small
-    // remainder that a + b could round away before wrapping.
-    float sum = a + b;
-    if (sum >= halfPeriod || sum < -halfPeriod) {
-        float remaining = abs(halfPeriod - abs(a)) + abs(halfPeriod - abs(b));
-        return sum < 0.0 ? remaining : -remaining;
+// Compare in physical coordinates only near a jump. The period number
+// identifies the copy of this edge. The last word decides an exact hit
+// on its neighboring grid circle or ray, including the boundary value 0.
+float jumpSide(highp sampler2D edges, int index, vec2 pos, bool angular, float direction) {
+    int hi = int(edgeWord(edges, index));
+    int lo = int(edgeWord(edges, index+1));
+    if (angular) {
+        int crossProduct = hi * int(pos.y) - lo * int(pos.x);
+        if (crossProduct != 0) return direction * float(sign(crossProduct));
+    } else {
+        uint threshold = (uint(hi) << 16u) | uint(lo);
+        uint n = squaredRadius(pos);
+        if (n != threshold) return n < threshold ? -direction : direction;
     }
-    return sum;
+    return edgeWord(edges, index+2);
 }
 
-// At a sawtooth jump, measure from its own origin before
-// applying the center and phase. This retains offsets smaller than one ULP at x.
-float sawtoothBoundaryOffsetV1(float x, float center, float width, float phaseCycles) {
-    float period = abs(width);
-    float fromBoundary = (mod(x, period) - 0.5 * period) * sign(width);
-    float translation = -centeredPeriodicResidueV1(center, period) * sign(width);
-    float phaseShift = centeredPeriodicResidueV1(phaseCycles * period, period);
-    // Apply the smaller offset last so a half-cycle phase shift cannot round
-    // away a small translation (or vice versa).
-    bool translateLast = abs(translation) < abs(phaseShift);
-    float first = translateLast ? phaseShift : translation;
-    float last = translateLast ? translation : phaseShift;
-    fromBoundary = addPeriodicOffsetsV1(fromBoundary, first, 0.5 * period);
-    return addPeriodicOffsetsV1(fromBoundary, last, 0.5 * period);
+// A nearest copy is enough to count crossings. If the pixel precedes
+// copy k, its last crossing was k−1. Either copy gives the same count
+// at the midpoint. Keep the low period and coordinate in the ramp.
+vec3 periodicCut(vec2 v, vec2 edge, vec2 period, vec2 pos, bool angular, float direction,
+                 highp sampler2D edges, float offset, int stride, int slot) {
+    float k = floor((v.x - edge.x) / period.x + 0.5);
+    vec2 residual = phaseAdd(phaseAdd(v, -phaseProduct(vec2(k, 0.0), period)), -edge);
+    float d = residual.x + residual.y;
+    float side = sign(d);
+    // This band selects an exact comparison, never a snap to the jump.
+    // It dominates the error in a lattice coordinate and a rounded period.
+    if (offset > 0.0 && abs(d) <= 0.000004 * max(1.0, abs(v.x))) {
+        int index = 3 * (stride * int(k + offset) + slot);
+        side = jumpSide(edges, index, pos, angular, direction);
+        if (side == 0.0) d = 0.0;
+    }
+    return vec3(k - (side < 0.0 ? 1.0 : 0.0), side, d);
 }
 
+float periodicLevel(int id, vec2 pos, bool angular, vec2 coordinate, vec4 params,
+                    vec4 hints, vec2 reduction, highp sampler2D edges) {
+    if (hints.w < 0.0) return -params.x; // Bias places the entire square wave on one side.
+    float direction = sign(params.z);
+    vec2 v = coordinate * direction;
+    vec2 period = vec2(abs(params.z), hints.x);
+    float offset = hints.w;
+    if (offset == 0.0) {
+        // With more repetitions than the table can hold, remove whole
+        // periods first. Subtract each product separately. Combining
+        // them before the subtraction loses the side of a near-zero jump.
+        vec2 k = vec2(round(v.x / period.x), 0.0);
+        v = phaseAdd(v, -phaseProduct(k, vec2(period.x, 0.0)));
+        v = phaseAdd(v, -phaseProduct(k, vec2(period.y, reduction.x)));
+        // One block for radius, one per 45° rotation for angle. The
+        // final words of the short table give the cycle at each center.
+        int blocks = angular ? 9 : 1;
+        int block = angular ? clamp(int(round((coordinate.x-reduction.y)/45.0))+4, 0, 8) : 0;
+        int words = textureSize(edges, 0).x - blocks;
+        int count = words / (blocks * (id == 15 ? 3 : 6));
+        float relative = k.x - edgeWord(edges, words + block);
+        // The initial quotient can be off by several turns. Leave
+        // enough room for periodicCut to remove the remaining turns.
+        if (abs(relative) + abs(v.x / period.x) <= float(count/2 - 2)) {
+            offset = relative + float(block*count + count/2);
+        }
+    }
+    vec3 first = periodicCut(v, vec2(params.y, hints.y), period, pos, angular, direction,
+                             edges, offset, id == 15 ? 1 : 2, 0);
+    if (id == 15) {
+        // The exact reset itself is the negative endpoint of the ramp.
+        float ramp = 2.0 * (first.z / period.x) + (first.y < 0.0 ? 1.0 : -1.0);
+        return params.x * clamp(ramp, -1.0, 1.0);
+    }
+    vec3 last = periodicCut(v, vec2(params.w, hints.z), period, pos, angular, direction,
+                            edges, offset, 2, 1);
+    if (first.y == 0.0 || last.y == 0.0) return 0.0;
+    return first.x > last.x ? params.x : -params.x;
+}
 ${RADIAN_PHASOR_GLSL}
 ${NORMALIZED_SINC_GLSL}
 // Exact binary32 product in two 24-bit pieces, scaled to the width's binade.
@@ -740,26 +879,29 @@ float raisedCosineV1(float u) {
     return c * c;
 }
 
-vec2 sinusoidV1(float coordinate, vec4 params, vec2 phaseOffset) {
-    float quarterWidth = params.z * 0.25;
-    float quarters = coordinate / quarterWidth;
+${POLAR_PHASOR_GLSL}
+vec2 sinusoidV1(vec2 coordinate, vec4 params, vec2 phaseOffset) {
+    vec2 quarterWidth = params.zw * 0.25;
+    float quarters = coordinate.x / quarterWidth.x;
     // Only an interactive preview can exceed the committed float phase budget.
     if (!polarIsFinite(quarters) || abs(quarters) > 8388608.0) {
-        float angle = 2.0 * PI * ((coordinate + params.y + phaseOffset.y) / params.z);
+        float angle = 2.0 * PI * ((coordinate.x + params.y + phaseOffset.y) / params.z);
         return params.x * applyPhasorQuadrant(polarPhasor(angle), int(phaseOffset.x));
     }
+    // Preserve both the coordinate and the period through cancellation
+    // at a zero. Apply the shifted origin after the first reduction so a
+    // small center displacement survives even at a very large radius.
     float nearest = round(quarters);
-    float lattice = nearest * quarterWidth;
-    float distance = abs(coordinate - lattice);
-    float relative = coordinate < lattice ? -distance : distance;
-    // Move the origin and then reduce around the nearest axis. Keep the low
-    // part of the displacement until the two larger terms have cancelled.
-    float advance = round((relative + params.y) / quarterWidth);
-    float coarse = relative - advance * quarterWidth;
-    float distanceToOrigin = abs(coarse + params.y);
-    float offset = coarse < -params.y ? phaseOffset.y - distanceToOrigin : phaseOffset.y + distanceToOrigin;
-    float angle = 2.0 * PI * (offset / params.z);
-    return params.x * applyPhasorQuadrant(reducedPhasor(angle), int(nearest) + int(advance) + int(phaseOffset.x));
+    vec2 relative = phaseAdd(coordinate, -phaseProduct(vec2(nearest, 0.0), quarterWidth));
+    vec2 shifted = phaseAdd(relative, vec2(params.y, phaseOffset.y));
+    float advance = round(shifted.x / quarterWidth.x);
+    vec2 offset = phaseAdd(shifted, -phaseProduct(vec2(advance, 0.0), quarterWidth));
+    float fraction = offset.x / params.z;
+    float residual = offset.y - phaseProductTail(fraction, params.z, offset.x) - fraction * params.w;
+    // Split 2π into its nearest Float32 and the remaining difference.
+    vec2 radians = phaseProduct(vec2(fraction, residual / params.z), vec2(6.2831854820251465, -1.748455600074497e-7));
+    float angle = phaseSum(radians.x, radians.y).x;
+    return params.x * applyPhasorQuadrant(polarSinCos(angle), int(nearest) + int(advance) + int(phaseOffset.x));
 }
 
 // The spatial term and authored offset are each within π/4 of their
@@ -839,18 +981,10 @@ vec2 placeChirpWave(int functionId, int forceImag, vec2 wave) {
 
 vec2 preparedChirpV1(vec2 base, vec4 params) {
     // packChirpOctants marks the diagonal basis with length two.
-    // After rescaling, subtracting 1 from the larger magnitude is
-    // exact. Add the two small changes before rounding the full gain.
     bool diagonal = max(abs(base.x), abs(base.y)) > 1.0;
     vec2 gain = diagonal ? params.zw : params.xy;
     if (diagonal) base *= 0.5;
-    vec2 rotated = vec2(-gain.y, gain.x);
-    if (abs(base.x) >= abs(base.y)) {
-        float unit = sign(base.x);
-        return unit * gain + ((base.x - unit) * gain + base.y * rotated);
-    }
-    float unit = sign(base.y);
-    return unit * rotated + ((base.y - unit) * rotated + base.x * gain);
+    return complexProduct(base, gain);
 }
 
 vec2 radialChirpV1(vec2 position) {
@@ -947,23 +1081,8 @@ float evalFunctionV1(int functionId, float x, vec4 params, vec2 aux) {
         if (absDist < absWidth) return amplitude * (1.0 - absDist / absWidth);
         return 0.0;
     }
-    if (functionId == 7) {
-        float scaled = (x - center) * (width < 0.0 ? -1.0 : 1.0);
-        if (scaled > 0.0) return amplitude;
-        if (scaled == 0.0) return amplitude * 0.5;
-        return 0.0;
-    }
     if (functionId == 8) {
         return amplitude;
-    }
-    if (functionId == 9) {
-        return amplitude * ((x - center) / width);
-    }
-    if (functionId == 10) {
-        float scaled = (x - center) * (width < 0.0 ? -1.0 : 1.0);
-        if (scaled > 0.0) return amplitude;
-        if (scaled < 0.0) return -amplitude;
-        return 0.0;
     }
     if (functionId == 11) {
         int n = int(extra); // Host validated integer exponent 0..20.
@@ -985,19 +1104,7 @@ float evalFunctionV1(int functionId, float x, vec4 params, vec2 aux) {
     if (functionId == 14) {
         return 0.0;
     }
-    if (functionId == 15) {
-        float period = abs(width);
-        float position = centeredPeriodicPositionV1(x, center, width, extra);
-        float halfPeriod = 0.5 * period;
-        if (abs(position) == halfPeriod) {
-            float distance = sawtoothBoundaryOffsetV1(x, center, width, extra);
-            position = distance < 0.0 ? halfPeriod + distance : distance - halfPeriod;
-        }
-        // Keep the normalized ramp bounded before the driver scales it by
-        // amplitude; reassociating amplitude * 2 overflows near Float32 max.
-        float unitSaw = clamp(2.0 * (position / period), -1.0, 1.0);
-        return amplitude * unitSaw;
-    }
+
     if (functionId == 16) {
         float position = centeredPeriodicPositionV1(x, center, width, extra + 0.5);
         return amplitude * (4.0 * (abs(position) / abs(width)) - 1.0);
@@ -1007,15 +1114,7 @@ float evalFunctionV1(int functionId, float x, vec4 params, vec2 aux) {
         float stepIndex = floor(((x - center) / width) * 0.5 + 0.5);
         return amplitude * stepIndex;
     }
-    if (functionId == 18) {
-        // The two boundaries are already in coordinate units. At either
-        // rounded endpoint the host supplies the sign of the exact offset.
-        float position = centeredPeriodicResidueV1(x * sign(width), abs(width));
-        float low = position < center ? -1.0 : position > center ? 1.0 : aux.x;
-        float high = position < extra ? -1.0 : position > extra ? 1.0 : aux.y;
-        if (low == 0.0 || high == 0.0) return 0.0;
-        return low > 0.0 && high < 0.0 ? amplitude : -amplitude;
-    }
+
     if (functionId == 22) {
         // Use the validated authored width and rescale the same rational
         // expression in the tails to avoid overflowing its squared denominator.
@@ -1211,13 +1310,48 @@ vec2 evalComplexValueV1(int functionId, float x, vec4 params, vec2 aux, int forc
     return vec2(scalar, 0.0);
 }
 
-vec2 evalPolarComponent(int id, float x, vec4 params, vec2 aux, int channel, sampler2D wavelet, int chirpQuadrant) {
+float angularSide(vec2 pos, float degrees) {
+    // Compare angles directly across the ±180° seam and at the origin.
+    // Close to a boundary avoid atan altogether. The integer cross
+    // product orders the pixel and the neighboring ray exactly. The host
+    // computed the ray's own side using the unrounded center.
+    if (pos == vec2(0.0)) return u_angularStepsLow.w;
+    float delta = degrees - u_paramsB.y;
+    if (abs(delta) >= 1.0) return sign(delta);
+    ivec2 ray = ivec2(u_angularStepsLow.xy);
+    int crossProduct = ray.x * int(pos.y) - ray.y * int(pos.x);
+    return crossProduct == 0 ? u_angularStepsLow.z : float(sign(crossProduct));
+}
+
+vec2 edgeValue(int id, float side, vec4 params, vec2 aux, int channel) {
+    side *= params.z; // The host packs the direction as ±1.
+    float level = id == 7 ? 0.5 * (side + 1.0) : side;
+    if (u_phaseFactors) return level * vec2(params.x, aux.x);
+    return channel == 1 ? vec2(0.0, level * params.x) : vec2(level * params.x, 0.0);
+}
+
+vec2 evalPolarComponent(int id, vec2 coordinate, vec4 params, vec2 aux, int channel, highp sampler2D wavelet, int chirpQuadrant, vec2 pos, bool angular) {
+    if (id == 15 || id == 18) {
+        float value = periodicLevel(id, pos, angular, coordinate, params, angular ? u_jumpB : u_jumpA, aux, wavelet);
+        return channel == 1 ? vec2(0.0, value) : vec2(value, 0.0);
+    }
+    float x = coordinate.x;
+    if (u_phaseFactors && (id == 8 || id == 30)) return vec2(params.x, aux.x);
+    if (id == 9) {
+        vec2 delta = phaseAdd(coordinate, -params.yw);
+        // Line. Keep the error in the slope through the multiplication.
+        vec2 line = aux.x == 0.0 ? vec2(params.x * ((x - params.y) / params.z), 0.0)
+                                 : phaseProduct(delta, aux);
+        if (u_phaseFactors) return line;
+        float scalar = line.x + line.y;
+        return channel == 1 ? vec2(0.0, scalar) : vec2(scalar, 0.0);
+    }
     if (id == 19 || id == 20 || id == 29) {
         vec2 wave = polynomialChirpV1(x - params.y, params.z, aux.x, params.w, chirpQuadrant);
         return placeChirpWave(id, channel, params.x * wave);
     }
     if (id == 1 || id == 2 || id == 28) {
-        vec2 wave = sinusoidV1(x, params, aux);
+        vec2 wave = sinusoidV1(coordinate, params, aux);
         if (id == 28 && channel == 0) return wave;
         float scalar = id == 1 ? wave.y : wave.x;
         return channel == 1 ? vec2(0.0, scalar) : vec2(scalar, 0.0);
@@ -1280,32 +1414,43 @@ void main() {
         pos = vec2(float(col), signalY);
     }
 
-    float radiusSquared = dot(pos, pos);
-    float r = polarRadius(radiusSquared);
-    float thetaDeg = polarDegrees(pos);
+    vec2 radius = polarRadius(pos);
+    // A Line may cross zero arbitrarily close to the sampled direction.
+    bool fineOffset = u_funcIdB == 9 || u_funcIdB == 1 || u_funcIdB == 2 || u_funcIdB == 28 ||
+        ((u_funcIdB == 15 || u_funcIdB == 18) && abs(u_paramsB.z) < 0.1);
+    vec3 direction = polarDirection(pos, fineOffset);
+    vec2 thetaDeg = fineOffset
+        ? phaseAdd(vec2(direction.x * 0.125, 0.0), phaseProduct(direction.yz, vec2(360.0, 0.0)))
+        : phaseSum(direction.x * 0.125, direction.y * 360.0);
 
     vec2 valA;
-    if (u_funcIdA == 17 && u_auxA.y != RADIAL_STEP_DIRECT) {
-        float value = u_paramsA.x * radialStairstepLevel(pos, r, radiusSquared);
+    if (u_funcIdA == 7 || u_funcIdA == 10) {
+        uint boundary = (uint(u_paramsA.y) << 16u) | uint(u_paramsA.w);
+        uint n = squaredRadius(pos);
+        float side = n == boundary ? u_auxA.y : (n < boundary ? -1.0 : 1.0);
+        valA = edgeValue(u_funcIdA, side, u_paramsA, u_auxA, u_forceImagA);
+    } else if (u_funcIdA == 17 && u_auxA.y != RADIAL_STEP_DIRECT) {
+        float value = u_paramsA.x * radialStairstepLevel(pos, radius.x, dot(pos, pos));
         valA = u_forceImagA == 1 ? vec2(0.0, value) : vec2(value, 0.0);
     } else valA = u_radialChirpPeriod != 0 ? radialChirpV1(pos)
-        : evalPolarComponent(u_funcIdA, r, u_paramsA, u_auxA, u_forceImagA, u_waveletA, int(u_chirpQuadrants.x));
+        : evalPolarComponent(u_funcIdA, radius, u_paramsA, u_auxA, u_forceImagA, u_waveletA, int(u_chirpQuadrants.x), pos, false);
     ivec2 angleIndex = ivec2(pos);
     if (u_zeroCentered == 1) angleIndex += ivec2(int(u_dimX) / 2, int(u_dimY) / 2);
     vec2 valB;
-    if (u_funcIdB == 17 && (pos.x == 0.0 || pos.y == 0.0 || abs(pos.x) == abs(pos.y))) {
-        int ray = int(thetaDeg) / 45 + 3; // -135, -90, -45, 0, 45, 90, 135, 180
+    if (u_funcIdB == 7 || u_funcIdB == 10) {
+        valB = edgeValue(u_funcIdB, angularSide(pos, thetaDeg.x), u_paramsB, u_auxB, u_forceImagB);
+    } else if (u_funcIdB == 17 && (pos.x == 0.0 || pos.y == 0.0 || abs(pos.x) == abs(pos.y))) {
+        int ray = int(thetaDeg.x) / 45 + 3; // -135, -90, -45, 0, 45, 90, 135, 180
         float value = ray < 4 ? u_angularStepsLow[ray] : u_angularStepsHigh[ray - 4];
         valB = u_forceImagB == 1 ? vec2(0.0, value) : vec2(value, 0.0);
     } else valB = u_angularChirpTable == 1
         ? placeChirpWave(u_funcIdB, u_forceImagB, preparedChirpV1(texelFetch(u_waveletB, angleIndex, 0).rg, u_paramsB))
-        : evalPolarComponent(u_funcIdB, thetaDeg, u_paramsB, u_auxB, u_forceImagB, u_waveletB, int(u_chirpQuadrants.y));
-    vec2 prod = vec2(
-        valA.x * valB.x - valA.y * valB.y,
-        valA.x * valB.y + valA.y * valB.x
-    );
-
-    outColor = vec4(prod.x, prod.y, 0.0, 1.0);
+        : evalPolarComponent(u_funcIdB, thetaDeg, u_paramsB, u_auxB, u_forceImagB, u_waveletB, int(u_chirpQuadrants.y), pos, true);
+    if (u_phaseFactors) {
+        outColor = vec4(phaseProduct(valA, valB), 0.0, 1.0);
+        return;
+    }
+    outColor = vec4(complexProduct(valA, valB), 0.0, 1.0);
 }`;
 
 // ============================================================================
@@ -1320,7 +1465,8 @@ void main() {
  */
 export const FS_CARTESIAN_DIM_A = `#version 300 es
 precision highp float;
-uniform sampler2D u_texA; // X component
+precision highp int;
+uniform highp sampler2D u_texA; // X component
 uniform float u_dimX;     // Actual data width
 uniform float u_dimY;     // Actual data height
 uniform vec2 u_storageSize;
@@ -1328,6 +1474,8 @@ uniform float u_maxDim;   // Canvas size = max(dimX, dimY)
 uniform int u_zeroCentered; // 1 = centered, 0 = corner-indexed
 in vec2 v_uv;
 out vec4 outColor;
+
+${CARTESIAN_FACTOR_GLSL}
 
 void main() {
     // Convert storage fragments to logical screen-row coordinates.
@@ -1354,11 +1502,7 @@ void main() {
         return;
     }
 
-    // Map pixel to texture coordinate within the actual data range
-    float texU = dataX / u_dimX;
-
-    // A varies with X (u), row 0 - this is the ONLY dimension we sample
-    float valA = texture(u_texA, vec2(texU, 0.5)).r;
+    float valA = cartesianFactor(u_texA, dataX, u_dimX, 0);
 
     // No multiplication by Y - just output the X component value
     outColor = vec4(valA, valA, valA, 1.0);
@@ -1370,7 +1514,8 @@ void main() {
  */
 export const FS_CARTESIAN_DIM_B = `#version 300 es
 precision highp float;
-uniform sampler2D u_texA; // Y component (passed as texA for single-dim rendering)
+precision highp int;
+uniform highp sampler2D u_texA; // Y component (passed as texA for single-dim rendering)
 uniform float u_dimX;     // Actual data width
 uniform float u_dimY;     // Actual data height
 uniform vec2 u_storageSize;
@@ -1378,6 +1523,8 @@ uniform float u_maxDim;   // Canvas size = max(dimX, dimY)
 uniform int u_zeroCentered; // 1 = centered, 0 = corner-indexed
 in vec2 v_uv;
 out vec4 outColor;
+
+${CARTESIAN_FACTOR_GLSL}
 
 void main() {
     // Convert storage fragments to logical screen-row coordinates.
@@ -1404,11 +1551,7 @@ void main() {
         return;
     }
 
-    // Map pixel to texture coordinate within the actual data range
-    float texV = dataY / u_dimY;
-
-    // Sample Y component (varies with Y position)
-    float valB = texture(u_texA, vec2(texV, 0.5)).r;
+    float valB = cartesianFactor(u_texA, dataY, u_dimY, 0);
 
     // No multiplication by X - just output the Y component value
     outColor = vec4(valB, valB, valB, 1.0);
@@ -1479,7 +1622,7 @@ void main() {
         pos = vec2(float(col), signalY);
     }
 
-    float valR = samplePolarFactor(u_texA, polarRadius(dot(pos, pos)));
+    float valR = samplePolarFactor(u_texA, polarRadiusIndex(polarRadius(pos)));
 
     // No multiplication by θ - just output the R component value
     outColor = vec4(valR, valR, valR, 1.0);
@@ -1552,7 +1695,7 @@ void main() {
         pos = vec2(float(col), signalY);
     }
 
-    vec2 theta = polarThetaIndex(pos, textureSize(u_texA, 0).x);
+    vec3 theta = polarThetaIndex(pos, textureSize(u_texA, 0).x);
     float valTh = samplePolarFactor(u_texA, theta);
 
     // No multiplication by R - just output the θ component value

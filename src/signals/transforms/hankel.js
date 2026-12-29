@@ -1,4 +1,5 @@
-import { besselJ1, besselJn } from '../../math/bessel.js';
+import { besselJn } from '../../math/bessel.js';
+import { BesselJ1Grid } from '../../../methods/bessel/bessel.mjs';
 
 // A unit-spaced diameter of N samples represents a disk of radius N/2.
 // Order zero uses an analytic primitive on every constant annulus.
@@ -39,8 +40,16 @@ function ringArea(n, j) {
   return Math.PI * (b * b - a * a);
 }
 
-function diskAtNonzeroFrequency(radius, frequency) {
-  return radius * besselJ1(2 * Math.PI * frequency * radius) / frequency;
+// Every boundary lies at an integer number of half samples. Sharing the
+// resulting 2n phases avoids rounding a large angle independently at
+// each edge of a ring. Keep only the latest grid (at most 64 KiB).
+let phases;
+function diskAtNonzeroFrequency(radius, bin, n) {
+  if (phases?.n !== n) {
+    validateHankelLength(n);
+    phases = new BesselJ1Grid(n);
+  }
+  return radius * phases.at(bin, 2 * radius) / (bin / n);
 }
 
 // Positive nodes and weights of 8-point Gauss–Legendre quadrature.
@@ -94,14 +103,13 @@ export function hankelCoefficient(n, origin, row, column, inverse = false, order
   const j = Math.min(r, n - r);
   const k = Math.abs(row - origin);
   const bin = Math.min(k, n - k);
-  const frequency = bin / n;
   const entry = cache.get(workspaceKey(n, order));
   const area = entry && j >= entry.first && j < entry.end
     ? entry.weights.data64F[bin * entry.count + j - entry.first]
     : order ? matrixRing(entry, n, order, bin, j)
     : !bin ? ringArea(n, j)
-    : diskAtNonzeroFrequency(Math.min(n / 2, j + .5), frequency)
-      - diskAtNonzeroFrequency(Math.max(0, j - .5), frequency);
+    : diskAtNonzeroFrequency(Math.min(n / 2, j + .5), bin, n)
+      - diskAtNonzeroFrequency(Math.max(0, j - .5), bin, n);
   return (j === 0 || 2*j === n ? area : area / 2) / hankelDivisor(n, inverse);
 }
 
@@ -121,6 +129,7 @@ function release(key) {
 }
 
 export function clearHankelWorkspaces() {
+  phases = undefined;
   for (const key of cache.keys()) release(key);
 }
 
@@ -144,9 +153,9 @@ function coverRings(work, n, order, first, end, previous = work) {
       for (let j = lo; j < hi; j++) values[offset + j] = ringArea(n, j);
       return;
     }
-    let inside = lo ? diskAtNonzeroFrequency(lo - .5, k / n) : 0;
+    let inside = lo ? diskAtNonzeroFrequency(lo - .5, k, n) : 0;
     for (let j = lo; j < hi; j++) {
-      const outside = diskAtNonzeroFrequency(Math.min(n / 2, j + .5), k / n);
+      const outside = diskAtNonzeroFrequency(Math.min(n / 2, j + .5), k, n);
       values[offset + j] = outside - inside;
       inside = outside;
     }

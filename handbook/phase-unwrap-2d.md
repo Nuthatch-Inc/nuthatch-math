@@ -20,7 +20,7 @@ A phase plot can jump from just above −π to just below π even when the under
 
 - **Wrapped input**: phase jumps by $2\pi$ wherever a continuous phase crosses an odd multiple of $\pi$.
 - **Residues make 2D hard**: a 2×2 loop whose wrapped differences sum to a non-zero multiple of $2\pi$ is a residue, so naive path-following becomes path-dependent.
-- When the image has residues, SNAPHU uses its minimum spanning tree algorithm to find an initial set of corrections. If there are no residues, it can skip building the tree.
+- When the image has residues, SNAPHU uses its approximate minimum spanning tree algorithm to find an initial set of corrections. If there are no residues, it can skip building the tree.
 - **Additive ambiguity**: an unwrapped solution retains a global integer multiple of $2\pi$ ambiguity; difficult data can also admit different spatial solutions.
 
 ---
@@ -40,6 +40,20 @@ Walk around a square of four pixels and return to the first one. In order along 
 | 4 | 0.250000 | 1.000000 |
 
 The shortest changes sum to one turn. Differences of any single-valued unwrapped phase would have to sum to zero on a closed path. At least one edge must therefore use a different change. The nonzero sum is called a phase residue.
+
+### Can you count the turns between two Fourier peaks?
+
+In this $240 \times 240$ image of a grating, $x$ and $y$ are the horizontal and vertical pixel coordinates measured from the center.
+
+$$
+f(x,y) = \cos(2\pi(12x+5y)/240 + \pi/6)
+$$
+
+The grating completes 12 cycles horizontally and 5 vertically. Its discrete Fourier transform has just two bright peaks. At frequency index $(-12,-5)$, the Fourier coefficient has wrapped phase $-\pi/6$. At frequency index $(12,5)$, the coefficient has wrapped phase $+\pi/6$.
+
+Starting at $-\pi/6$, advance $1/6$ turn to reach $+\pi/6$. If an unwrapping algorithm adds three more turns or six, you still end at the same angle on the circle. Every other Fourier coefficient is exactly zero, so its phase is undefined. There is no path of measured phases between the peaks to tell you how many turns to add.
+
+Roundoff can leave tiny nonzero coefficients in the dark region. Their angles alone can produce thousands of residues. To see why, multiply the four complex values from the square above by $10^{-8}$. Their angles stay the same, so the loop still adds up to one turn. For this grating, use the magnitudes to locate the peaks and compare their wrapped phases.
 <!-- /shared -->
 
 ## Run the calculation
@@ -63,9 +77,9 @@ The [complex coordinates routine](../src/complex.js) supplies the measured phase
 
 ---
 
-[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=phase-unwrap-2d) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-27, for readability by GPT-6.1 Terra High on 2026-12-27, for editing by GPT-6.3 Astra Max on 2026-12-28.
+[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=phase-unwrap-2d) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-29, for readability by GPT-6.3 Astra Max on 2026-12-29, for editing by GPT-6.3 Astra Max on 2026-12-29.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#handbook:phase-unwrap-2d). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-25.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#handbook:phase-unwrap-2d). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

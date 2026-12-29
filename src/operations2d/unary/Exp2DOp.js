@@ -1,5 +1,5 @@
 import { EXPONENTIAL_COMPONENT_GLSL } from '../../gpuRuntime/exponentialComponentGLSL.js';
-import { BOUNDED_RADIAN_PHASOR_GLSL } from '../../shaders/trigonometry.js';
+import { RADIAN_PHASOR_GLSL } from '../../shaders/trigonometry.js';
 import { complexExponentialInto } from '../../signals/complexExponential.js';
 import { exponentialDefinition } from '../../signals/operations/commonScalarDefinition.js';
 /**
@@ -21,7 +21,7 @@ uniform highp sampler2D u_source;
 ${POINTWISE_REGION_2D}
 out vec4 outColor;
 ${EXPONENTIAL_COMPONENT_GLSL}
-${BOUNDED_RADIAN_PHASOR_GLSL}
+${RADIAN_PHASOR_GLSL}
 
 void main() {
     ivec2 data = ivec2(gl_FragCoord.xy) - u_outputOrigin;
@@ -33,8 +33,7 @@ void main() {
     vec4 src = texelFetch(u_source, data + u_inputOrigin, 0);
     float eMag = exp(src.r);
     // For tiny angles the correctly rounded pair is (1,y), including signed zero.
-    vec2 phasor = abs(src.g) <= 0.000244140625 ? vec2(1.0, src.g)
-        : abs(src.g) <= 4096.0 ? boundedRadianPhasor(src.g) : vec2(cos(src.g), sin(src.g));
+    vec2 phasor = abs(src.g) <= 0.000244140625 ? vec2(1.0, src.g) : radianPhasor(src.g);
     float resultReal = exponentialComponent(src.r, phasor.x, eMag);
     float resultImag = exponentialComponent(src.r, phasor.y, eMag);
 

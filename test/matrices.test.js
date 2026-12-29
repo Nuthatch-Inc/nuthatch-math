@@ -104,6 +104,20 @@ test('Walsh columns follow the input axis and both row orderings', async () => {
   }
 });
 
+test('the two sides of a thin ring retain their weak Hankel response', () => {
+  // Integrate the J₀ series over j ± 1/2 before rounding the result.
+  // tools/nuthatch-math/hankel-rings reproduces these full-ring weights.
+  for (const [dimension, k, j, expected] of [
+    [1536, 413, 576, -4.832604786837141e-7],
+    [1112, 299, 139, -8.32549220206881e-8],
+  ]) {
+    const m = matrix1D({ operation: 'hankel', dimension, zeroCentered: false });
+    const total = m.read(k, j).real + m.read(k, dimension - j).real;
+    assert.ok(Math.abs(total - expected) < 6e-14, `${total} differs from ${expected}`);
+    assert.equal(m.read(dimension - k, j).real, total / 2);
+  }
+});
+
 test('the zero-frequency Hankel row integrates a unit disk and the angular factor changes sign', () => {
   for (const zeroCentered of [false, true]) for (const dimension of [5, 6]) {
     const matrix = (direction, order) => matrix1D({

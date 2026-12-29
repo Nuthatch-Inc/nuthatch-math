@@ -1,7 +1,7 @@
 import { powerDefinition, powerParameterError } from '../../signals/operations/commonScalarDefinition.js';
 import { EXPONENTIAL_COMPONENT_GLSL } from '../../gpuRuntime/exponentialComponentGLSL.js';
 import { LOG_SCALED_COMPLEX_MAGNITUDE_GLSL } from '../../gpuRuntime/logComplexMagnitudeGLSL.js';
-import { BOUNDED_RADIAN_PHASOR_GLSL } from '../../shaders/trigonometry.js';
+import { BOUNDED_RADIAN_PHASOR_GLSL, RADIAN_PHASOR_GLSL } from '../../shaders/trigonometry.js';
 /**
  * Power2DOp - Raise 2D complex signal to a real power
  *
@@ -30,7 +30,7 @@ function powerMode(n) {
 // DANGEROUS ALTERNATIVE CODEPATH: GPU-resident Float32 implementation of the
 // shared Float64 kernel used by 1D and mixed-domain arrays. Both paths are
 // parity-audited; remove only if those backends share one compiled kernel.
-export const FS_POWER_2D = `#version 300 es
+const powerShader = fullRange => `#version 300 es
 precision highp float;
 precision highp int;
 uniform highp sampler2D u_source;
@@ -47,7 +47,7 @@ ${PRINCIPAL_SQUARE_ROOT_GLSL}
 ${COMPLEX_SQUARE_GLSL}
 ${EXPONENTIAL_COMPONENT_GLSL}
 ${LOG_SCALED_COMPLEX_MAGNITUDE_GLSL}
-${BOUNDED_RADIAN_PHASOR_GLSL}
+${fullRange ? RADIAN_PHASOR_GLSL : BOUNDED_RADIAN_PHASOR_GLSL}
 
 // As in complexPowerInto, use (2x−3y)²−3(2y−x)² to avoid subtracting
 // two rounded, nearly equal squares. Each step more than halves y on
@@ -182,6 +182,14 @@ void main() {
         outColor = vec4(u_n > 0.0 ? 0.0 : uintBitsToFloat(0x7f800000u), 0.0, 0.0, 1.0);
         return;
     }
+    // A subnormal offset from a unit axis can rotate through a radian
+    // after multiplication by n. Keep the offset normal through the axis
+    // tests. Even at the largest exponent the radius rounds to one.
+    bool liftOffset = scale == 1.0 && subnormalComponent(min(bits.x, bits.y));
+    if (liftOffset) {
+        if (bits.x < bits.y) src.r = scaleUp32(src.r);
+        else src.g = scaleUp32(src.g);
+    }
     bool integerPower = u_integer;
     if (src.g == 0.0 && (src.r >= 0.0 || integerPower)) {
         float value = pow(abs(src.r), u_n);
@@ -197,8 +205,9 @@ void main() {
         return;
     }
     vec2 normalized = scale == 1.0 ? src.rg : scaleComplex(src.rg, scale);
-    float logMag = logScaledComplexMagnitude(src.rg, scale, normalized);
-    float logPower = u_n * logMag;
+    float logPower = liftOffset ? 0.0 : ${fullRange
+      ? 'weightedLogMagnitude(src.rg, scale, normalized, u_n, false)'
+      : 'u_n * logScaledComplexMagnitude(src.rg, scale, normalized)'};
     float powMag = exp(logPower);
     if (bits.x == bits.y && integerPower && mod(u_octantOrder.x, 2.0) == 0.0 &&
         scale >= 1.0842021724855044e-19 && scale <= 9.223372036854776e18) {
@@ -238,7 +247,15 @@ void main() {
         outColor = vec4(applyPhasorQuadrant(diagonal, quadrant), 0.0, 1.0);
         return;
     }
-    float powArg = u_n * offset + 1.5707963267948966 * fraction;
+    float powArg = u_n * offset;
+    if (liftOffset) {
+        powArg = scaleDown32(powArg);
+        if (fraction == 0.0 && abs(powArg) <= 0.000244140625) {
+            outColor = vec4(applyPhasorQuadrant(vec2(1.0, powArg), quadrant), 0.0, 1.0);
+            return;
+        }
+    }
+    powArg += 1.5707963267948966 * fraction;
     if (fraction == 0.0 && min(p.x, p.y) < uintBitsToFloat(0x00800000u) &&
         min(bits.x, bits.y) >= 0x00800000u && max(bits.x, bits.y) < 0x7f800000u) {
         // Recover a subnormal or flushed input ratio before multiplying
@@ -252,7 +269,9 @@ void main() {
             return;
         }
     }
-    vec2 phasor = abs(powArg) <= 4096.0 ? boundedRadianPhasor(powArg) : vec2(cos(powArg), sin(powArg));
+    // Independent native sin and cos can lose both radius and direction
+    // at large arguments. Reduce the stored angle as a single phasor.
+    vec2 phasor = ${fullRange ? 'radianPhasor' : 'boundedRadianPhasor'}(powArg);
     // Resolve only possible cancellation in the angle. Near a known
     // axis a small offset multiplied directly already has a reliable sign.
     if (integerPower && abs(u_n) <= 32.0 && (fraction != 0.0 || abs(powArg) > 0.7853982) &&
@@ -272,6 +291,12 @@ void main() {
     outColor = vec4(result, 0.0, 1.0);
 }
 `;
+
+export const FS_POWER_2D = powerShader(true);
+// The local offset is at most atan(1/2) and the residual octant contributes
+// at most 3π/8. For |n| ≤ 4096 the bounded reducer is always sufficient.
+// Omitting the unused wide reducer saves work on software WebGL.
+const FS_BOUNDED_POWER_2D = powerShader(false);
 
 function setPowerUniforms(gl, prog, input, output, params) {
   setPointwiseRegions2D(gl, prog, input, output);
@@ -293,7 +318,8 @@ export class Power2DOp {
   }
 
   execute(inputAcc, outputAcc) {
-    return drawUnaryTexture2D(inputAcc, outputAcc, FS_POWER_2D, setPowerUniforms, this.params);
+    const shader = Math.abs(this.params.n) <= 4096 ? FS_BOUNDED_POWER_2D : FS_POWER_2D;
+    return drawUnaryTexture2D(inputAcc, outputAcc, shader, setPowerUniforms, this.params);
   }
 
   // DANGEROUS ALTERNATIVE CODEPATH: existing array adapter for OpenCV-domain

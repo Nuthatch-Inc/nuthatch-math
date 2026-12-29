@@ -1,4 +1,4 @@
-import { SCALED_COMPLEX_GLSL } from './scaledComplexGLSL.js';
+import { COMPLEX_DIRECTION_GLSL } from './scaledComplexGLSL.js';
 import { NONFINITE_MAGNITUDE_GLSL } from './nonfiniteMagnitudeGLSL.js';
 
 // DANGEROUS ALTERNATIVE CODEPATH: GPU counterpart of complexRepresentations.js.
@@ -6,7 +6,7 @@ import { NONFINITE_MAGNITUDE_GLSL } from './nonfiniteMagnitudeGLSL.js';
 // preparation share these kernels instead of separate norm/argument formulas.
 // Independent actual-GPU and Float64 cases: representation-2d-contract-audit.js.
 // Remove the backend duplication only if kernels can be generated together.
-export const COMPLEX_REPRESENTATIONS_GLSL = `${SCALED_COMPLEX_GLSL}
+export const COMPLEX_REPRESENTATIONS_GLSL = `${COMPLEX_DIRECTION_GLSL}
 ${NONFINITE_MAGNITUDE_GLSL}
 float complexMagnitude(vec2 z) {
     highp uint special = nonfiniteMagnitudeBits(z);
@@ -14,12 +14,18 @@ float complexMagnitude(vec2 z) {
     // On either axis the exact norm is already in the texture. Avoid
     // x * length(x/x) losing bits on hardware with approximate reciprocals.
     highp uvec2 bits = floatBitsToUint(z) & 0x7fffffffu;
-    float scale = uintBitsToFloat(max(bits.x, bits.y));
-    if (min(bits.x, bits.y) == 0u) return scale;
-    return scale * length(scaleComplex(z, scale));
+    if (min(bits.x, bits.y) == 0u) return uintBitsToFloat(max(bits.x, bits.y));
+    bool lifted = liftSmallPair(z);
+    float scale = max(abs(z.x), abs(z.y));
+    float radius = scale * length(scaleComplex(z, scale));
+    return lifted ? scaleDown32(radius) : radius;
 }
 float complexSquaredMagnitude(vec2 z) {
-    return dot(z, z);
+    float power = dot(z, z);
+    // Two subnormal squares can add up to a normal result. Above 2^-100
+    // even the largest lost subnormal is below a quarter of one Float32 step.
+    if (power < 7.888609052210118e-31) return scaleDown32(dot(scaleUp32(z), z));
+    return power;
 }
 float complexPhaseFromDirection(vec2 z, vec2 direction) {
     highp uvec2 words = floatBitsToUint(z);
@@ -39,6 +45,11 @@ float complexPhaseFromDirection(vec2 z, vec2 direction) {
         // atan can return +π on both sides of the negative real axis. Use
         // the original imaginary sign even if normalization rounded it to zero.
         float angle = direction.x < 0.0 ? 3.141592653589793 : 0.0;
+        // On the positive axis atan(y/x) rounds to y/x when the ratio
+        // itself is subnormal. Scale the numerator before dividing.
+        if (direction.x > 0.0 && bits.y != 0u) {
+            angle = scaleDown32(scaleComplex(vec2(abs(scaleUp32(z.y)), 0.0), z.x).x);
+        }
         highp uint signBit = floatBitsToUint(z.y) & 0x80000000u;
         return uintBitsToFloat(floatBitsToUint(angle) | signBit);
     }
@@ -46,6 +57,7 @@ float complexPhaseFromDirection(vec2 z, vec2 direction) {
     return atan(direction.y, direction.x);
 }
 float complexPhase(vec2 z) {
+    liftSmallPair(z);
     float scale = max(abs(z.x), abs(z.y));
     return complexPhaseFromDirection(z, scale == 0.0 ? vec2(0.0) : scaleComplex(z, scale));
 }

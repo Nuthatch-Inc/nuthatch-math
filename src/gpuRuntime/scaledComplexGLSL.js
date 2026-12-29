@@ -45,3 +45,19 @@ vec2 scaleDown32(vec2 z) {
     return vec2(scaleDown32(z.x), scaleDown32(z.y));
 }
 `;
+
+// Direction and log magnitude need both components before taking a ratio.
+// Inspect the stored words first. On some GPUs even abs(x) can lose a
+// subnormal. At 1/2 and above a subnormal cannot affect the radius, and
+// lifting would defeat the near-unit log correction. Phase handles a
+// vanishing imaginary ratio separately on the positive real axis.
+export const COMPLEX_DIRECTION_GLSL = `${SCALED_COMPLEX_GLSL}
+${SMALL_COMPONENT_GLSL}
+bool liftSmallPair(inout vec2 z) {
+    highp uvec2 bits = floatBitsToUint(z) & 0x7fffffffu;
+    if (max(bits.x, bits.y) >= 0x3f000000u ||
+        !(subnormalComponent(bits.x) || subnormalComponent(bits.y))) return false;
+    z = scaleUp32(z);
+    return true;
+}
+`;

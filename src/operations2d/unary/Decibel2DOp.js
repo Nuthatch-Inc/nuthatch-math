@@ -38,20 +38,8 @@ void main() {
         outColor = vec4(uintBitsToFloat(special), 0.0, 0.0, 1.0);
         return;
     }
-    float scale = max(abs(src.r), abs(src.g));
-
-    // 20 * log10(mag) = 20 * log(mag) / log(10)
-    // log10(x) = log(x) / log(10) ≈ log(x) * 0.4342944819
-    float dB;
-    if (scale == 0.0) {
-        dB = u_floor;
-    } else {
-        // Normalize before squaring; compute log magnitude without overflow.
-        dB = 20.0 * logNonzeroComplexMagnitude(src.rg) * 0.4342944819;
-        dB = max(dB, u_floor);
-    }
-
-    outColor = vec4(dB, 0.0, 0.0, 1.0);
+    float dB = logComplexMagnitude(src.rg, 20.0 / log(10.0));
+    outColor = vec4(max(dB, u_floor), 0.0, 0.0, 1.0);
 }
 `;
 

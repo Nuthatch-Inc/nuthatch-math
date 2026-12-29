@@ -283,9 +283,10 @@ export function get1DUploadTexture(data, unit, rowWidth = data.length) {
     if (!slot) {
       slot = slots[unit] = { texture: gl.createTexture(), length: 0 };
       gl.bindTexture(gl.TEXTURE_2D, slot.texture);
-      // Polar coordinates interpolate between the sampled radial/angular values.
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      // The separable shaders interpolate explicitly. LINEAR would make
+      // R32F incomplete even for texelFetch without OES_texture_float_linear.
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     } else {

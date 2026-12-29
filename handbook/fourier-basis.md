@@ -14,7 +14,7 @@ f(x,y) = A_0 \exp\!\left[\frac{2\pi \mathrm{i} \, u}{\lambda} + \mathrm{i}\phi_0
 
 - **Amplitude** ($A_0$) — Signed amplitude; magnitude is its absolute value. A negative value adds a phase of π.
 - **Wavelength** ($\lambda$) — Wavelength in pixels (spatial frequency ρ = 1/λ)
-- **Rotation** ($\theta$) — Direction of wave propagation (radians)
+- **Rotation** ($\theta$) — Direction of increasing phase, measured in radians from the positive X axis
 - **Phase** ($\phi_0$) — Initial phase offset (radians)
 - **Center X** ($x_0$) — X-coordinate of the phase origin
 - **Center Y** ($y_0$) — Y-coordinate of the phase origin
@@ -47,9 +47,10 @@ Each step right or up adds $1/8$ cycle.
 
 The projection onto the wave direction is $(x+y)/\sqrt{2}$.
 Divide by the wavelength to get $(x+y)/8$ cycles. The two samples
-with $x+y=1$ have equal components. A step right accompanied by a
-step down returns the phase to zero. The stripes run along lines
-of constant $x+y$.
+with $x+y=1$ have the same complex value. From $(0,0)$, move one pixel
+right and one pixel down to $(1,-1)$. The phase there is again zero.
+Moving right and down by equal amounts keeps $x+y$ constant.
+That is why the stripes run in this direction.
 <!-- /shared -->
 
 ## Run the example
@@ -74,7 +75,7 @@ console.table(points.map(([x, y]) => {
 <!-- shared:definition -->
 ## Definition
 
-The **2D complex sinusoid** (Fourier basis function) is a plane wave with wavelength $\lambda$ propagating along direction $\theta$.
+The **2D complex sinusoid** (Fourier basis function) is a plane wave with wavelength $\lambda$. Its phase increases in direction $\theta$.
 
 ```math
 f(x,y) = A_0 \exp\!\left[\frac{2\pi \mathrm{i} \, u}{\lambda} + \mathrm{i}\phi_0\right]
@@ -144,8 +145,10 @@ $\sqrt{N_xN_y}$ applies the selected normalization. Centered indexing changes
 the coordinate origin and peak location accordingly.
 
 If either frequency falls between bins, the finite window spreads the energy
-across bins (*spectral leakage*). Frequencies differing by integer cycles per
-sample are indistinguishable on the sampled grid (*aliasing*). Both effects arise from sampling a finite image.
+across bins (*spectral leakage*).
+
+Sampling can also make different waves look identical (*aliasing*). For example, a wave at 1.25 cycles per pixel advances one whole cycle more between samples than a wave at 0.25 cycles per pixel. If they agree at the origin and vary only along X, they agree at every integer pixel.
+In two dimensions this happens when the waves agree at the grid origin and each frequency component differs by an integer number of cycles per pixel. Aliasing can occur even on an infinite sampling grid.
 <!-- /shared -->
 
 <!-- shared:orthogonality -->
@@ -161,8 +164,8 @@ identity over the whole plane. The integral is understood in the sense of distri
 This property is the foundation of 2D Fourier analysis.
 
 On a finite $N_x\times N_y$ grid, the discrete Fourier basis vectors have integer
-frequency indices. Their inner product is zero for distinct indices modulo the
-grid dimensions, and $N_xN_y$ for equal indices at unit amplitude. Arbitrary
+frequency indices and the value 1 at the origin. Their inner product is zero for distinct indices modulo the
+grid dimensions, and $N_xN_y$ for equal indices. If two unit-amplitude waves have the same frequency but different phases at the origin, the inner product has magnitude $N_xN_y$ and carries their phase difference. Arbitrary
 off-grid frequencies are not generally orthogonal on that finite window.
 <!-- /shared -->
 
@@ -172,9 +175,9 @@ See the [2D Complex Sinusoid (Fourier Basis) implementation](../src/signals/gene
 
 ---
 
-[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=fourier-basis) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-27, for readability by GPT-6.1 Terra High on 2026-12-27, for illustrations by GPT-6.3 Astra Max on 2026-12-26, for editing by GPT-6.3 Astra Max on 2026-12-28.
+[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=fourier-basis) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-29, for readability by GPT-6.3 Astra Max on 2026-12-29, for illustrations by GPT-6.3 Astra Max on 2026-12-26, for editing by GPT-6.3 Astra Max on 2026-12-29.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal2d:fourier-basis). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-26. Parameter behavior last checked by GPT-6.3 Astra Max on 2026-12-25.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal2d:fourier-basis). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29. Parameter behavior last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

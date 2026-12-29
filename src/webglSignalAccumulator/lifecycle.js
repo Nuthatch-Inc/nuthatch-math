@@ -343,6 +343,9 @@ export function drawQuad(prog) {
 
 export function dispose() {
     this._uploadScalar = null;
+    this._radialJumps = null;
+    this._angularJumps = null;
+    this._radialStairstep = null;
     this._phaseAxis = null;
     this._uploadRg = null;
     this._uploadZeros = null;

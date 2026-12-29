@@ -137,7 +137,7 @@ See the [implementation](../src/signals/operations/binary/TimesOp.js) and the
 
 [Documentation of code correctness (1D operators, Multiply)](https://chirplet.xyz/tools/chirplet-audit/#operation1d:binary:multiply). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-27.
 
-[Documentation of code correctness (2D operators, Multiply)](https://chirplet.xyz/tools/chirplet-audit/#operation2d:binary:multiply). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-27.
+[Documentation of code correctness (2D operators, Multiply)](https://chirplet.xyz/tools/chirplet-audit/#operation2d:binary:multiply). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

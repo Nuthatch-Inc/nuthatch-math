@@ -7,7 +7,7 @@ import { constantParameters } from './constantParameters.js';
 import { sincParameters, sincFormMetadata } from './sincParameters.js';
 import { gaussianParameters } from './gaussianParameters.js';
 import { lorentzianParameters, lorentzianValue } from './lorentzianParameters.js';
-import { fmt, fmtLatex, fmtWithOffset } from '../equationFormatting.js';
+import { fmt, fmtBoundary, fmtBoundaryLatex, fmtLatex, fmtWithOffset } from '../equationFormatting.js';
 import { BESSEL_NONNEGATIVE_BOUNDS } from '../../math/besselRanges.js';
 import { besselJ0, besselJ1, besselJn } from '../../math/bessel.js';
 
@@ -1639,12 +1639,11 @@ export class LineFunctionTerm1D extends FunctionTerm1D {
     }
   }
 
+  // Rounding either polynomial in a difference can move an exact sampled zero.
   getEquation(variables = ['x']) {
     const { amplitude, center, width } = this.params;
     const x = variables[0];
-
-
-
+    const fmt = fmtBoundary;
     let eq = '';
 
     if (amplitude !== 1.0) {
@@ -1669,7 +1668,7 @@ export class LineFunctionTerm1D extends FunctionTerm1D {
    * @param {string[]} variables - Variable names
    * @returns {string}
    */
-  getLatexEquation(variables = ['x'], { formatNumber = fmtLatex } = {}) {
+  getLatexEquation(variables = ['x'], { formatNumber = fmtBoundaryLatex } = {}) {
     const fmt = formatNumber;
     const { amplitude, center, width } = this.params;
     const x = variables[0];
@@ -1788,13 +1787,13 @@ class MonomialBase extends FunctionTerm1D {
   getEquation(variables = ['x']) {
     const variable = variables[0];
     const { amplitude, center, width, exponent } = this.params;
-    const coefficient = amplitude === 1 ? '' : `${fmt(amplitude)} × `;
+    const coefficient = amplitude === 1 ? '' : `${fmtBoundary(amplitude)} × `;
     if (exponent === 0) return coefficient + '1';
 
-    let argument = fmtWithOffset(variable, center);
+    let argument = fmtWithOffset(variable, center, fmtBoundary);
     if (width !== 1) {
       if (center !== 0) argument = `(${argument})`;
-      argument += ` / ${fmt(width)}`;
+      argument += ` / ${fmtBoundary(width)}`;
     }
     if (exponent === 1) {
       return coefficient + (this.type === 'abs-monomial' ? `|${argument}|` : `(${argument})`);
@@ -1803,7 +1802,7 @@ class MonomialBase extends FunctionTerm1D {
     return coefficient + (this.type === 'abs-monomial' ? `|${power}|` : power);
   }
 
-  getLatexEquation(variables = ['x'], { formatNumber = fmtLatex } = {}) {
+  getLatexEquation(variables = ['x'], { formatNumber = fmtBoundaryLatex } = {}) {
     const variable = variables[0];
     const { amplitude, center, width, exponent } = this.params;
     let coefficient = '';

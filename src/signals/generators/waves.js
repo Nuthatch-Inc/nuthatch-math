@@ -2,7 +2,7 @@ import { phaseOffsetText, phaseOffsetLatex } from './phaseEquation.js';
 import { additionResidual, binary64Units, divideBinary64Units } from '../../math/binaryParts.js';
 import { generatorWidth } from './generatorWidth.js';
 import { fmt, fmtBoundary, fmtBoundaryLatex, fmtCompactLatex, fmtWithOffset } from '../equationFormatting.js';
-import { squareWaveParameters, writeSquareWave } from './squareWaveShape.js';
+import { periodicPhaseAngle, squareWaveParameters, writeSquareWave } from './squareWaveShape.js';
 import { foldedRemainder, sinusoidParameterMetadata, sinusoidParameters, sinusoidPhaseOffset, writeSinusoid } from './sinusoidParameters.js';
 
 /**
@@ -555,15 +555,33 @@ export class SquareWaveFunctionTerm1D extends FunctionTerm1D {
   }
 }
 
-// Bound the exact half-turn reset once so samples can use ordinary comparisons.
-function sawtoothResetBoundary(halfTurn, period, center, phase) {
-  const fullTurn = binary64Units(2 * Math.PI);
-  const resetAngle = BigInt(2 * halfTurn) * fullTurn / 2n;
-  const displacement = (resetAngle - binary64Units(phase)) * binary64Units(period);
-  const roundedUp = displacement / fullTurn + (displacement % fullTurn > 0n ? 1n : 0n);
-  const units = binary64Units(center) + roundedUp;
-  const coordinate = divideBinary64Units(units, 1);
-  return { coordinate, roundedDown: Number.isFinite(coordinate) && binary64Units(coordinate) < units };
+function sawtoothPhase(phase) {
+  const { degrees, residual } = periodicPhaseAngle(phase % (2 * Math.PI));
+  // Equivalent settings such as 60° and −300° give the same ramp.
+  const reduced = degrees - 360 * Math.round(degrees / 360);
+  return { degrees: reduced, residual, turns: reduced / 360 + residual / (2 * Math.PI) };
+}
+
+// A reset lies at center + period × (halfTurn − phase in turns).
+// Keep whole degrees as fractions of 360. For example, 60° is exactly
+// one sixth of a turn, while the adjacent stored radians lie to either side.
+function sawtoothResetBoundary(halfTurn, period, center, { degrees, residual }) {
+  const unit = residual ? binary64Units(2 * Math.PI) : 1n;
+  const denominator = 360n * unit;
+  const distance = BigInt(360 * halfTurn - degrees) * unit - 360n * binary64Units(residual);
+  const numerator = binary64Units(center) * denominator + distance * binary64Units(period);
+  const coordinate = divideBinary64Units(numerator, denominator);
+  return { coordinate, numerator, denominator };
+}
+
+// Choose one reset in the centered period for the polar shader. In the
+// direction of increasing phase the reset itself belongs to the new ramp.
+export function sawtoothReset({ width, phase, center }) {
+  const period = Math.abs(width);
+  const origin = Math.sign(width) * foldedRemainder(center, period);
+  const angle = sawtoothPhase(phase);
+  const half = Math.round(angle.turns - origin / period - 0.5) + 0.5;
+  return sawtoothResetBoundary(half, period, origin, angle);
 }
 
 /**
@@ -607,10 +625,10 @@ export class SawtoothWaveFunctionTerm1D extends FunctionTerm1D {
     const period = Math.abs(width);
     const direction = Math.sign(width);
     const centerPosition = direction * foldedRemainder(center, period);
-    const phaseAngle = phase % (2 * Math.PI);
+    const angle = sawtoothPhase(phase);
     // With no offset, folding already gives the ramp itself. Only its positive
     // endpoint belongs to the next period. Use coordinate units to test the tie.
-    if (centerPosition === 0 && phaseAngle === 0 && period >= 2 ** -1021) {
+    if (centerPosition === 0 && !angle.degrees && !angle.residual && period >= 2 ** -1021) {
       const halfPeriod = period / 2;
       for (let i = 0; i < indices.length; i++) {
         const position = direction * foldedRemainder(indices[i], period);
@@ -618,7 +636,7 @@ export class SawtoothWaveFunctionTerm1D extends FunctionTerm1D {
       }
       return;
     }
-    const phaseTurns = phaseAngle / (2 * Math.PI);
+    const phaseTurns = angle.turns;
     let resetThresholds;
 
     for (let i = 0; i < indices.length; i++) {
@@ -635,10 +653,16 @@ export class SawtoothWaveFunctionTerm1D extends FunctionTerm1D {
         const reset = Math.floor(turns) + 0.5;
         resetThresholds ??= new Map();
         if (!resetThresholds.has(reset)) {
-          resetThresholds.set(reset, sawtoothResetBoundary(reset, period, centerPosition, phaseAngle));
+          const { coordinate, numerator, denominator } = sawtoothResetBoundary(reset, period, centerPosition, angle);
+          const difference = binary64Units(coordinate) * denominator - numerator;
+          resetThresholds.set(reset, { coordinate, difference });
         }
         const boundary = resetThresholds.get(reset);
-        const beforeReset = position < boundary.coordinate || (position === boundary.coordinate && boundary.roundedDown);
+        if (position === boundary.coordinate && boundary.difference === 0n) {
+          outputBuffer[i] = -amplitude;
+          continue;
+        }
+        const beforeReset = position < boundary.coordinate || (position === boundary.coordinate && boundary.difference < 0n);
         if (beforeReset && wrapped < 0) wrapped += 1;
         else if (!beforeReset && wrapped > 0) wrapped -= 1;
       }

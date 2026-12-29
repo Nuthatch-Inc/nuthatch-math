@@ -31,7 +31,8 @@ import { setChirp2DPhaseUniforms, setCycleUniforms } from '../signals/generators
 import { delta2DParameters } from '../signals/generators2d/delta2DParameters.js';
 import { bindPolarChirpTexture } from './textures.js';
 import { applyRadialStairstepUniforms } from '../radialStairstep.js';
-import { polarGeneratorUniforms } from './polarGeneratorUniforms.js';
+import { angularBoundaryRay, polarGeneratorUniforms } from './polarGeneratorUniforms.js';
+import { preparePeriodicEdges } from './periodicEdges.js';
 import { packRadialChirpUniforms } from '../radialChirpPeriod.js';
 import { drawChannels } from './drawChannels.js';
 import { getSignalTextureRegion } from '../gpuRuntime/readSignalRegion.js';
@@ -219,7 +220,7 @@ function drawScalarTerm(dataA, dataB, mode, targetChannel, framebuffer, additive
     gl.useProgram(prog.handle);
 
     // Upload 1D Textures (Texture Unit 0 and 1)
-    if (mode !== 'polar') gl.uniform1i(prog.locs.u_phaseFactors, phase ? 1 : 0);
+    gl.uniform1i(prog.locs.u_phaseFactors, phase ? 1 : 0);
     if (phase) {
       uploadPhaseFactor(this, dataA, 0);
       uploadPhaseFactor(this, dataB, 1);
@@ -322,6 +323,7 @@ function drawComplexTerm(realA, imagA, realB, imagB, mode, additive) {
     this.dataVersion++;
   }
 
+
 export function addAccuratePolarDirectEvalV1(term, targetChannel = 'real', phaseTable = null, complexFactors = true) {
     // DANGEROUS ALTERNATIVE CODEPATH: Float32 preview counterpart of the
     // explicit double-precision exceptions in polarEvaluation.js. For all other
@@ -331,17 +333,29 @@ export function addAccuratePolarDirectEvalV1(term, targetChannel = 'real', phase
     const prog = this.progPolarDirectEvalV1;
     if (!prog) return false;
 
-    const specA = polarGeneratorUniforms(term.dimA, complexFactors);
-    const specB = polarGeneratorUniforms(term.dimB, complexFactors);
+    const phase = targetChannel === 'phase';
+    // In a phase term G is reserved for the error in the real factor.
+    const specA = polarGeneratorUniforms(term.dimA, complexFactors && !phase);
+    const specB = polarGeneratorUniforms(term.dimB, complexFactors && !phase);
     if (!specA || !specB) return false;
     if (term.dimA.type === 'stairstep') applyRadialStairstepUniforms(this, specA);
+    if (term.dimA.type === 'step' || term.dimA.type === 'signum') {
+      // Compare squared integer radii. Only the nearest integer to c²
+      // needs the original center c to distinguish a tie. Keep that
+      // decision consistent with the CPU grid even for c = sqrt(50).
+      const c = specA.center;
+      const limit = this.dimX ** 2 + this.dimY ** 2;
+      const n = c <= 0 ? 0 : Math.min(limit, Math.round(c * c));
+      specA.center = n >>> 16;
+      specA.extra = n & 0xffff;
+      specA.aux1 = Math.sign(Math.sqrt(n) - c);
+    }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.viewport(0, 0, this.width, this.height);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
+    setTermBlending(gl, !phase);
 
-    if (targetChannel === 'both') {
+    if (targetChannel === 'both' || phase) {
       gl.colorMask(true, true, false, false);
     } else if (targetChannel === 'real') {
       gl.colorMask(true, false, false, false);
@@ -352,6 +366,7 @@ export function addAccuratePolarDirectEvalV1(term, targetChannel = 'real', phase
     }
 
     gl.useProgram(prog.handle);
+    gl.uniform1i(prog.locs.u_phaseFactors, phase ? 1 : 0);
     gl.uniform1f(prog.locs.u_dimX, this.dimX);
     gl.uniform1f(prog.locs.u_dimY, this.dimY);
     gl.uniform1f(prog.locs.u_maxDim, this.width);
@@ -359,6 +374,8 @@ export function addAccuratePolarDirectEvalV1(term, targetChannel = 'real', phase
     if (prog.locs.u_yAxisImageMode) {
       gl.uniform1i(prog.locs.u_yAxisImageMode, this.yAxisMode === 'image' ? 1 : 0);
     }
+    preparePeriodicEdges(this, specA, false, prog.locs.u_jumpA);
+    preparePeriodicEdges(this, specB, true, prog.locs.u_jumpB);
     const angularTable = phaseTable?.component === 'dimB';
     const chirpPeriod = phaseTable ? (angularTable ? 0 : -1)
       : packRadialChirpUniforms(specA, term, this.dimX, this.dimY);
@@ -375,7 +392,10 @@ export function addAccuratePolarDirectEvalV1(term, targetChannel = 'real', phase
     gl.uniform1i(prog.locs.u_funcIdA, specA.functionId);
     gl.uniform2f(prog.locs.u_storageSize, this.width, this.height);
     gl.uniform1i(prog.locs.u_funcIdB, specB.functionId);
-    if (term.dimB.type === 'stairstep') {
+    if (term.dimB.type === 'step' || term.dimB.type === 'signum') {
+      const [x, y, side] = angularBoundaryRay(specB.center, Math.max(this.dimX, this.dimY));
+      gl.uniform4f(prog.locs.u_angularStepsLow, x, y, side, Math.sign(-specB.center));
+    } else if (term.dimB.type === 'stairstep') {
       // The eight lattice rays have exact degree coordinates. Classify them
       // with the authored doubles before the shader rounds center and width.
       const value = degrees => stairstepValue(degrees, specB.center, specB.width, specB.amplitude);
@@ -394,6 +414,7 @@ export function addAccuratePolarDirectEvalV1(term, targetChannel = 'real', phase
     gl.disable(gl.BLEND);
     gl.colorMask(true, true, true, true);
     this.dataVersion++;
+    if (phase) this.phaseTailVersion = this.dataVersion;
     return true;
   }
 
@@ -1056,6 +1077,13 @@ function drawAnalyticTerm(functionType, params, targetChannel, additive) {
     this.dataVersion++;
   }
 
+// The upload consumes the scratch before the next factor can reuse it.
+function phaseRemainder(acc, data) {
+  if (acc._uploadScalar?.length !== data.length) acc._uploadScalar = new Float32Array(data.length);
+  for (let i = 0; i < data.length; i++) acc._uploadScalar[i] = data[i] - Math.fround(data[i]);
+  return acc._uploadScalar;
+}
+
 export function addAccurate2D(dataA, dataB, targetChannel = 'real') {
     if (!this.isSupported || this.contextLost) return;
     if (!dataA || !dataB) return;
@@ -1073,9 +1101,14 @@ export function addAccurate2D(dataA, dataB, targetChannel = 'real') {
       return;
     }
 
-    // Upload both arrays as 2D textures
-    const texA = this.create2DTexture(dataA, region.width, region.height, 0);
-    const texB = this.create2DTexture(dataB, region.width, region.height, 1);
+    // The existing high-precision polar evaluator supplies two screen-order
+    // arrays. Keep the low radians in G through the GPU multiplication.
+    const phase = targetChannel === 'phase';
+    const upload = (values, unit) => phase
+      ? this.create2DTextureComplex(values, phaseRemainder(this, values), region.width, region.height, unit)
+      : this.create2DTexture(values, region.width, region.height, unit);
+    const texA = upload(dataA, 0);
+    const texB = upload(dataB, 1);
 
     // Set up color mask for target channel
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
@@ -1103,6 +1136,7 @@ export function addAccurate2D(dataA, dataB, targetChannel = 'real') {
     gl.uniform1i(this.progCombine.locs.u_texB, 1);
 
     gl.uniform1i(this.progCombine.locs.u_operation, MULTIPLY);
+    gl.uniform1i(this.progCombine.locs.u_phaseOperands, phase ? 1 | 2 | 4 : 0);
     // Scalar textures store values in R; broadcast before routing to G via colorMask.
     gl.uniform1i(this.progCombine.locs.u_scalarOutput, 1);
     setPointwiseRegions2D(gl, this.progCombine, this, this);
@@ -1114,6 +1148,7 @@ export function addAccurate2D(dataA, dataB, targetChannel = 'real') {
     gl.deleteTexture(texB);
     gl.colorMask(true, true, true, true);
     this.dataVersion++;
+    if (phase) this.phaseTailVersion = this.dataVersion;
   }
 
 export function addFull2D(data, targetChannel = 'real', region = null) {
@@ -1134,6 +1169,12 @@ export function addFull2D(data, targetChannel = 'real', region = null) {
     }
 
     // Upload the array as a 2D texture (R32F - single channel, data in R)
+    if (targetChannel === 'phase') {
+      this.addFull2D(data, 'real', region);
+      this.addFull2D(phaseRemainder(this, data), 'imag', region);
+      this.phaseTailVersion = this.dataVersion;
+      return;
+    }
     const tex = this.getScalarUploadTexture(data, width, height);
 
     // Set up color mask for target channel
@@ -1184,9 +1225,7 @@ export function addFull2DGpuOrder(data, targetChannel = 'real', region = null) {
     // A saved phase can have more precision than one R32F upload. Reuse
     // the high-part staging buffer after WebGL has consumed it.
     if (targetChannel === 'phaseTail') {
-      if (this._uploadScalar?.length !== data.length) this._uploadScalar = new Float32Array(data.length);
-      for (let i = 0; i < data.length; i++) this._uploadScalar[i] = data[i] - Math.fround(data[i]);
-      data = this._uploadScalar;
+      data = phaseRemainder(this, data);
     }
     // Upload the array as a 2D texture (R32F - single channel, data in R)
     const tex = this.getScalarUploadTexture(data, width, height);

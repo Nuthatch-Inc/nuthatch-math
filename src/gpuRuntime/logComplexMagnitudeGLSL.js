@@ -1,9 +1,9 @@
-import { SCALED_COMPLEX_GLSL } from './scaledComplexGLSL.js';
+import { COMPLEX_DIRECTION_GLSL } from './scaledComplexGLSL.js';
 import { NONFINITE_MAGNITUDE_GLSL } from './nonfiniteMagnitudeGLSL.js';
 
 // DANGEROUS ALTERNATIVE CODEPATH: GPU counterpart of logComplexMagnitude.js.
 // Required for GPU-resident complex data; actual shader parity is audited.
-// Callers handle zero and nonfinite magnitudes before applying a finite floor.
+// Callers handle nonfinite inputs before applying a finite floor.
 export const LOG_SCALED_COMPLEX_MAGNITUDE_GLSL = `
 // Only for cancellation between y² and 1−x², 1/2 <= x < 1, 0 < y <= x.
 // Square the 24-bit significands in two words. Integer sums avoid GPU
@@ -45,13 +45,37 @@ float logScaledComplexMagnitude(vec2 value, float scale, vec2 normalized) {
     }
     return log(scale) + 0.5 * log(dot(normalized, normalized));
 }
+float weightedLogMagnitude(vec2 value, float scale, vec2 direction, float multiplier, bool lifted) {
+  // At unit scale, log(radius) = log1p(y²)/2. For |y| < 2^-50 the next
+  // term is below Float32 precision. Apply the power or base conversion
+  // before undoing the lift so a tiny logarithm can give a normal result.
+  if (!lifted && scale == 1.0) {
+    float y = min(abs(value.x), abs(value.y));
+    if (y < 8.881784197001252e-16)
+      return scaleDown32(scaleUp32(y) * y * (0.5 * multiplier));
+  }
+  float result = logScaledComplexMagnitude(value, scale, direction);
+  return (lifted ? result - log(two32) : result) * multiplier;
+}
 `;
 
-export const LOG_COMPLEX_MAGNITUDE_GLSL = `${SCALED_COMPLEX_GLSL}
-${NONFINITE_MAGNITUDE_GLSL}
-${LOG_SCALED_COMPLEX_MAGNITUDE_GLSL}
-float logNonzeroComplexMagnitude(vec2 value) {
+// Log also needs the direction for its imaginary channel. Undo the common
+// scale in logarithmic units before any caller applies its display floor.
+export const LOG_DIRECTION_GLSL = `${LOG_SCALED_COMPLEX_MAGNITUDE_GLSL}
+float logMagnitudeAndDirection(vec2 value, float multiplier, out vec2 direction) {
+  bool lifted = liftSmallPair(value);
   float scale = max(abs(value.x), abs(value.y));
-  return logScaledComplexMagnitude(value, scale, scaleComplex(value, scale));
+  direction = scale == 0.0 ? vec2(0.0) : scaleComplex(value, scale);
+  if (scale == 0.0) return uintBitsToFloat(0xff800000u);
+  return weightedLogMagnitude(value, scale, direction, multiplier, lifted);
+}
+`;
+
+export const LOG_COMPLEX_MAGNITUDE_GLSL = `${COMPLEX_DIRECTION_GLSL}
+${NONFINITE_MAGNITUDE_GLSL}
+${LOG_DIRECTION_GLSL}
+float logComplexMagnitude(vec2 value, float multiplier) {
+  vec2 direction;
+  return logMagnitudeAndDirection(value, multiplier, direction);
 }
 `;

@@ -73,6 +73,15 @@ ${POINTWISE_REGION_2D}
 out vec4 outColor;
 ${SCALED_RATIO_GLSL}
 
+float normalizeComponent(float value) {
+    // A tiny component beside a large peak may need a subnormal result.
+    // Keep the ratio and its final multiplication normal until storage.
+    highp uint exponent = (floatBitsToUint(value) >> 23u) & 255u;
+    bool lift = exponent + 64u < (floatBitsToUint(u_scale) >> 23u);
+    float normalized = scaledRatio(lift ? scaleUp32(value) : value, u_scale) * u_factor;
+    return lift ? scaleDown32(normalized) : normalized;
+}
+
 void main() {
     ivec2 data = ivec2(gl_FragCoord.xy) - u_outputOrigin;
     if (any(lessThan(data, ivec2(0))) || any(greaterThanEqual(data, u_logicalSize))) {
@@ -81,7 +90,7 @@ void main() {
     }
 
     vec4 src = texelFetch(u_source, data + u_inputOrigin, 0);
-    outColor = vec4(vec2(scaledRatio(src.r, u_scale), scaledRatio(src.g, u_scale)) * u_factor, 0.0, 1.0);
+    outColor = vec4(normalizeComponent(src.r), normalizeComponent(src.g), 0.0, 1.0);
 }
 `;
 

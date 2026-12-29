@@ -20,6 +20,12 @@ uniform float u_floor, u_factor, u_gamma, u_logThreshold, u_logEps, u_logPeak;
 ${POINTWISE_REGION_2D}
 ${LOG_COMPLEX_MAGNITUDE_GLSL}
 out vec4 outColor;
+
+// Gamma and the linear part of SymLog can have subnormal output even
+// when the peak or the threshold is ordinary.
+float displayExp(float x) {
+  return x < -80.0 ? scaleDown32(exp(x + log(two32))) : exp(x);
+}
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy) - u_outputOrigin;
   if (any(lessThan(p, ivec2(0))) || any(greaterThanEqual(p, u_logicalSize))) {
@@ -31,18 +37,18 @@ void main() {
     outColor = vec4(uintBitsToFloat(special), 0.0, 0.0, 1.0);
     return;
   }
-  bool zero = all(equal(value, vec2(0.0)));
+  bool zero = all(equal(floatBitsToUint(value) & 0x7fffffffu, uvec2(0u)));
   float result;
   if (zero) {
     result = u_mode == 0 ? u_logEps / log(10.0) : u_mode == 1 ? u_floor : 0.0;
   } else {
-    float logM = logNonzeroComplexMagnitude(value);
-    if (u_mode == 0) result = max(logM, u_logEps) / log(10.0);
+    float logM = logComplexMagnitude(value, u_mode == 0 ? 1.0 / log(10.0) : 1.0);
+    if (u_mode == 0) result = max(logM, u_logEps / log(10.0));
     else if (u_mode == 1) result = max(u_floor, u_factor * min(logM-u_logPeak, 0.0) / log(10.0));
     else if (u_mode == 2) {
       float relative = logM-u_logThreshold;
-      result = relative <= 0.0 ? exp(relative) : 1.0+relative/log(10.0);
-    } else result = exp(u_gamma * min(logM-u_logPeak, 0.0));
+      result = relative <= 0.0 ? displayExp(relative) : 1.0+relative/log(10.0);
+    } else result = displayExp(u_gamma * min(logM-u_logPeak, 0.0));
   }
   outColor = vec4(result, 0.0, 0.0, 1.0);
 }

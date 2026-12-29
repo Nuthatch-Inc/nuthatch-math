@@ -11,7 +11,7 @@ const turn = 2 * Math.PI;
 
 // Preserve the exact angles of the degree control, but never snap a
 // neighboring radian to a crossing. Reduce large model phases like Cosine.
-function phaseAngle(phase) {
+export function periodicPhaseAngle(phase) {
   if (Math.abs(phase) > turn) {
     const { quadrant, residual } = sinusoidPhaseOffset(phase);
     return { degrees: 90 * quadrant, residual };
@@ -43,7 +43,7 @@ function edgeAngle(bias) {
 function boundary(numerator, denominator) {
   const coordinate = divideBinary64Units(numerator, denominator);
   const difference = binary64Units(coordinate) * denominator - numerator;
-  return { coordinate, side: difference < 0n ? -1 : difference > 0n ? 1 : 0 };
+  return { coordinate, side: difference < 0n ? -1 : difference > 0n ? 1 : 0, numerator, denominator };
 }
 
 function compare(x, edge) {
@@ -67,18 +67,20 @@ function crossings(center, period, origin, edge, bias) {
     wraps: left > right || bias === 1 };
 }
 
-// The polar shader compares a folded Float32 coordinate with these edges.
-// Classify the rounded endpoints once so a nearby sample cannot become zero.
-export function squareWaveFloat32Interval({ amplitude, center, width, phase, bias }) {
+// The rounded endpoints locate a nearby copy of each edge. The polar
+// renderer also needs the exact fractions to classify a repeated jump.
+// Keep big integers out of the ordinary serializable result.
+export function squareWaveFloat32Interval({ amplitude, center, width, phase, bias }, edges) {
   if (Math.abs(bias) > 1) {
     // Empty interval with no attainable crossing. Every sample is outside.
     return { amplitude: -Math.sign(bias) * amplitude, start: 0, end: 0, startSide: 1, endSide: 1 };
   }
   const { left, right, wraps } = crossings(Math.sign(width) * center, Math.abs(width),
-    phaseAngle(phase), edgeAngle(bias), bias);
+    periodicPhaseAngle(phase), edgeAngle(bias), bias);
   // The complement of a wrapping lobe is one interval of opposite sign.
   const first = wraps ? right : left, last = wraps ? left : right;
   const start = Math.fround(first.coordinate), end = Math.fround(last.coordinate);
+  edges?.push(first, last);
   return { amplitude: wraps ? -amplitude : amplitude, start, end,
     startSide: compare(start, first), endSide: compare(end, last) };
 }
@@ -90,7 +92,7 @@ export function writeSquareWave(indices, { amplitude, center, width, phase, bias
     return;
   }
   const period = Math.abs(width), direction = Math.sign(width);
-  const origin = phaseAngle(phase), edge = edgeAngle(bias);
+  const origin = periodicPhaseAngle(phase), edge = edgeAngle(bias);
   let i = 0;
   // Ordinary degree settings on integer grids fit exactly after multiplying
   // through by 360. The limit keeps all products and sums below 2^52.

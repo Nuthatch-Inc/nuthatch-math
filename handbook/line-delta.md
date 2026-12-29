@@ -178,7 +178,7 @@ See the [Line Delta (2D) implementation](../src/signals/generators2d/delta.js) a
 
 [Documentation Article](https://chirplet.xyz/?app=Documentation&topic=line-delta) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-27, for readability by GPT-6.1 Terra High on 2026-12-27, for editing by GPT-6.3 Astra Max on 2026-12-28.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal2d:line-delta). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-25.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal2d:line-delta). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

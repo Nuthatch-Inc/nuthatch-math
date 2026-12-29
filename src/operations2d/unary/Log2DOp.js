@@ -1,5 +1,5 @@
 import { COMPLEX_REPRESENTATIONS_GLSL } from '../../gpuRuntime/complexRepresentationsGLSL.js';
-import { LOG_SCALED_COMPLEX_MAGNITUDE_GLSL } from '../../gpuRuntime/logComplexMagnitudeGLSL.js';
+import { LOG_DIRECTION_GLSL } from '../../gpuRuntime/logComplexMagnitudeGLSL.js';
 /**
  * Log2DOp - Complex logarithm of a 2D signal
  *
@@ -20,7 +20,7 @@ uniform float u_floor;
 ${POINTWISE_REGION_2D}
 out vec4 outColor;
 ${COMPLEX_REPRESENTATIONS_GLSL}
-${LOG_SCALED_COMPLEX_MAGNITUDE_GLSL}
+${LOG_DIRECTION_GLSL}
 
 void main() {
     ivec2 data = ivec2(gl_FragCoord.xy) - u_outputOrigin;
@@ -36,16 +36,8 @@ void main() {
         outColor = vec4(uintBitsToFloat(special), complexPhaseFromDirection(src.rg, vec2(0.0)), 0.0, 1.0);
         return;
     }
-    float scale = max(abs(src.r), abs(src.g));
-
-    vec2 normalized = scale == 0.0 ? vec2(0.0) : scaleComplex(src.rg, scale);
-    float logMag;
-    if (scale == 0.0) {
-        logMag = u_floor;
-    } else {
-        logMag = max(logScaledComplexMagnitude(src.rg, scale, normalized), u_floor);
-    }
-
+    vec2 normalized;
+    float logMag = max(logMagnitudeAndDirection(src.rg, 1.0, normalized), u_floor);
     float phase = complexPhaseFromDirection(src.rg, normalized);
 
     outColor = vec4(logMag, phase, 0.0, 1.0);

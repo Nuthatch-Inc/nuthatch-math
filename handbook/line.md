@@ -156,7 +156,7 @@ The scale may have either sign but must be finite and nonzero.
 
 [Documentation Article](https://chirplet.xyz/?app=Documentation&topic=line) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-25, for readability by GPT-6.1 Terra High on 2026-12-26, for editing by GPT-6.3 Astra Max on 2026-12-28.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal1d:line). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-25.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal1d:line). Equations last checked by GPT-6.3 Astra Max on 2026-12-29. Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

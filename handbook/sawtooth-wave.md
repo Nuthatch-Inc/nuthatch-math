@@ -152,7 +152,7 @@ terms are included.
 
 [Documentation Article](https://chirplet.xyz/?app=Documentation&topic=sawtooth-wave) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-27, for readability by GPT-6.1 Terra High on 2026-12-27, for editing by GPT-6.3 Astra Max on 2026-12-28.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal1d:sawtooth-wave). Equations last checked by GPT-6.3 Astra Max on 2026-12-26. Numerical results last checked by GPT-6.3 Astra Max on 2026-12-26.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal1d:sawtooth-wave). Equations last checked by GPT-6.3 Astra Max on 2026-12-26. Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

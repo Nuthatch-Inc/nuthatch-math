@@ -4,22 +4,22 @@
 
 ## Summary
 
-The two impulses lie the same distance on either side of the center. Each contributes to the sample at its position if that position falls on the grid. Their contributions have opposite signs.
+The odd delta pair places two impulses of opposite weight at equal distances from the center. Their signed areas cancel. A finite grid can leave one or both impulses outside the plot.
 
 $$
-A_0 \cdot \left[\delta(x - x_0 + b_0) - \delta(x - x_0 - b_0)\right]
+A_0\delta\left(x-x_0+b_0\right) - A_0\delta\left(x-x_0-b_0\right)
 $$
 
 ## Parameters
 
-- **Amplitude** ($A_0$) — Weight at x₀−b₀; the impulse at x₀+b₀ has weight −A₀
+- **Amplitude** ($A_0$) — The impulse at x₀−b₀ has weight A₀. The impulse at x₀+b₀ has weight −A₀.
 - **Center** ($x_0$) — Center of antisymmetry between the two deltas
 - **Spacing** ($b_0$) — Distance from center to each delta
 
 ## Properties
 
 - Odd symmetry about center: antisymmetric function
-- Total area: $0$ (positive and negative areas cancel)
+- The two ideal impulses have a total signed area of $0$.
 - Two delta functions at positions $x_0 - b_0$ and $x_0 + b_0$
 - For positive spacing: left impulse has weight $+A_0$, right impulse has weight $-A_0$
 
@@ -47,6 +47,8 @@ A constant background of height 5 contributes $3\cdot5$ on the
 left and $-3\cdot5$ on the right. Their sum is zero. If the two
 background values are 5 and 7 instead, the weighted sum is
 $3(5-7)=-6$. The sign tells you which side has the larger value.
+
+These numbers describe a weighted sum with the positive weight on the left. Convolution reverses the pair before forming the sum. With the same two samples, convolution at the center gives $3(7-5)=6$.
 <!-- /shared -->
 
 ## Calculate the samples
@@ -110,7 +112,7 @@ makes the two contributions cancel.
 <!-- shared:fourier -->
 ## Fourier Transform
 
-The Fourier transform of an odd delta pair is a sine:
+At center zero, the Fourier transform of the ideal odd pair is a purely imaginary sine wave. The sign below follows from using a negative exponent in the forward transform.
 
 ```math
 \mathcal{F}\left\{A_0 \cdot \left(\delta[x + b_0] - \delta[x - b_0]\right)\right\} = 2\mathrm{i} A_0 \sin[2\pi b_0 \xi]
@@ -120,7 +122,7 @@ For center $x_0\ne0$, multiply this expression by
 $e^{-2\pi\mathrm{i}\xi x_0}$. Symmetry about a shifted center does not imply a
 purely real or imaginary spectrum in the original coordinate system.
 
-This is the dual of the sine transform (which produces odd delta pairs). The factor of $\mathrm{i}$ indicates a purely imaginary spectrum, which is characteristic of real odd functions centered at zero. The spacing $b_0$ determines the oscillation frequency of the sine in the frequency domain.
+When the spacing increases, the sine oscillates more rapidly as the frequency changes. The Fourier transform of a sine wave also produces a pair of impulses with opposite weights.
 
 ## Applications
 
@@ -137,16 +139,15 @@ The [odd-pair generator](../src/signals/generators/impulses.js) rounds center an
 with half-integer ties toward positive infinity. A spacing that rounds
 to zero cancels both weights at one position. To check truncation,
 move the center to 6 on this grid. Only the weight at 4 remains,
-so a constant no longer cancels. The example uses a direct weighted
-sum. Convolution reverses the kernel before taking that sum.
+so a constant no longer cancels.
 
 <!-- Generated review from the Chirplet math audit -->
 
 ---
 
-[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=delta-pair-odd) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-27, for readability by GPT-6.1 Terra High on 2026-12-27, for editing by GPT-6.3 Astra Max on 2026-12-28.
+[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=delta-pair-odd) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-29, for readability by GPT-6.3 Astra Max on 2026-12-29, for editing by GPT-6.3 Astra Max on 2026-12-29.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal1d:delta-pair-odd). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-25.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal1d:delta-pair-odd). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

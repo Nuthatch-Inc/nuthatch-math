@@ -120,7 +120,7 @@ See the [implementation](../src/signals/operations/unary/MagnitudeOp.js) and the
 
 [Documentation of code correctness (1D operators, Magnitude)](https://chirplet.xyz/tools/chirplet-audit/#operation1d:unary:magnitude). Equations last checked by GPT-6.3 Astra Max on 2026-12-26. Numerical results last checked by GPT-6.3 Astra Max on 2026-12-26.
 
-[Documentation of code correctness (2D operators, Magnitude)](https://chirplet.xyz/tools/chirplet-audit/#operation2d:unary:magnitude). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-26.
+[Documentation of code correctness (2D operators, Magnitude)](https://chirplet.xyz/tools/chirplet-audit/#operation2d:unary:magnitude). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

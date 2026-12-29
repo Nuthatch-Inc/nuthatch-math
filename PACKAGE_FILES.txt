@@ -610,6 +610,7 @@ src/webglSignalAccumulator/drawChannels.js
 src/webglSignalAccumulator/expressionEvaluation.js
 src/webglSignalAccumulator/lazyProgram.js
 src/webglSignalAccumulator/lifecycle.js
+src/webglSignalAccumulator/periodicEdges.js
 src/webglSignalAccumulator/polarGeneratorUniforms.js
 src/webglSignalAccumulator/termRendering.js
 src/webglSignalAccumulator/textures.js

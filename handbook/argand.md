@@ -12,16 +12,18 @@ Plots each complex sample by its real and imaginary coordinates, with playback s
 
 <!-- shared:principle -->
 An Argand diagram places a complex number $z=a+\mathrm{i} b$ at the point $(a,b)$.
-The horizontal axis is its real part; the vertical axis is its imaginary part.
+The horizontal axis gives the real part. The vertical axis gives the imaginary part.
 Positive imaginary values point upwards. Equal distances along the two axes
 represent equal changes in value.
 
-A line from the origin to the point is a **phasor**. Its length is the magnitude,
-and its angle from the positive real axis is the phase.
+A **phasor** is a vector from the origin to the point. Its length is the
+magnitude. For a nonzero vector, the angle measured counterclockwise from
+the positive real axis is the phase. The zero vector has no direction,
+so its phase is undefined.
 
 ```math
 \begin{gathered}
-|z|=\sqrt{a^2+b^2}\\ \theta=\mathrm{atan2}(b,a)\\ z=|z|e^{\mathrm{i}\theta}
+|z|=\sqrt{a^2+b^2}\\ \theta=\mathrm{atan2}(b,a)\quad (z\ne0)\\ z=|z|e^{\mathrm{i}\theta}
 \end{gathered}
 ```
 <!-- /shared -->
@@ -29,9 +31,9 @@ and its angle from the positive real axis is the phase.
 <!-- shared:example -->
 ## What does a quarter turn preserve?
 
-A point starts at real part 3 and imaginary part 4. Multiplying by the imaginary unit rotates the point counterclockwise by a quarter turn. The first column counts the number of turns of 90°.
+A point starts at real part 3 and imaginary part 4. Each multiplication by the imaginary unit rotates the point 90° counterclockwise.
 
-| Turns | Real | Imaginary | Radius |
+| Quarter turns | Real | Imaginary | Radius |
 | --- | --- | --- | --- |
 | 0 | 3 | 4 | 5 |
 | 1 | -4 | 3 | 5 |
@@ -48,9 +50,9 @@ import { operate1D } from '@nuthatch/math/operate1d'
 
 let input = { real: [3], imag: [4] }
 const rows = []
-for (let Turns = 0; Turns < 4; Turns++) {
+for (let count = 0; count < 4; count++) {
   const Real = input.real[0], Imaginary = input.imag[0]
-  rows.push({ Turns, Real, Imaginary, Radius: Math.hypot(Real, Imaginary) })
+  rows.push({ 'Quarter turns': count, Real, Imaginary, Radius: Math.hypot(Real, Imaginary) })
   input = operate1D({ operation: 'scale', input, params: { scaleReal: 0, scaleImag: 1 } })
 }
 console.table(rows)
@@ -62,9 +64,9 @@ The [complex scale operation](../src/signals/operations/unary/ScaleOp.js) multip
 
 ---
 
-[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=argand) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-27, for readability by GPT-6.1 Terra High on 2026-12-27, for editing by GPT-6.3 Astra Max on 2026-12-28.
+[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=argand) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-29, for readability by GPT-6.3 Astra Max on 2026-12-29, for editing by GPT-6.3 Astra Max on 2026-12-29.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#handbook:argand). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-25.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#handbook:argand). Definition last checked by GPT-6.3 Astra Max on 2026-12-29. Numerical results last checked by GPT-6.3 Astra Max on 2026-12-25.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

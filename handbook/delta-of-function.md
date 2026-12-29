@@ -42,6 +42,12 @@ w_\mathrm{right}=\frac{t}{d}.$$
 Contributions add when two crossings share a sample. This split preserves
 the weight and center of each impulse. It can give a single impulse a
 nonzero displayed width.
+
+When one sample is exactly zero and its neighbors have opposite signs,
+both segments end at the same crossing. Each segment contributes half the
+reciprocal of its slope magnitude. This is what we get by replacing the
+delta with a narrow symmetric pulse and shrinking the pulse around zero.
+At an open endpoint only one segment contributes.
 <!-- /shared -->
 
 <!-- shared:example -->
@@ -60,6 +66,22 @@ of each slope is 4, giving weight $1/4$ at each crossing.
 The first crossing puts $3/16$ at index 0 and $1/16$ at index 1.
 The second adds another $1/16$ at index 1 and $3/16$ at index 2. The
 total is $1/2$, and the two equal outer weights place the centroid at 1.
+
+## If the zeros are exact, are the weights exact too?
+
+Consider the cubic $f(x)=x^3/4-x$. The samples at $x=1,2,3$ are
+$-3/4,0,15/4$. The zero is exactly at 2. The derivative of the smooth
+cubic there is 2, so the continuous impulse has weight $1/2$.
+
+The straight segments through the same three points have slopes $3/4$
+and $15/4$. Their contributions at the middle sample add up to
+
+$$
+\frac{1}{2}\frac{4}{3}+\frac{1}{2}\frac{4}{15}=\frac{4}{5}.
+$$
+
+The straight segments locate the crossing correctly. The slopes explain
+why the sampled result gives that crossing too much weight.
 <!-- /shared -->
 
 ## Run the calculation
@@ -100,9 +122,9 @@ See the [implementation](../src/signals/operations/unary/DeltaOfFunctionOp.js) a
 
 ---
 
-[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=delta-of-function) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-26, for readability by GPT-6.1 Terra High on 2026-12-26, for editing by GPT-6.3 Astra Max on 2026-12-28.
+[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=delta-of-function) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-29, for readability by GPT-6.3 Astra Max on 2026-12-29, for editing by GPT-6.3 Astra Max on 2026-12-29.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#operation1d:unary:delta-of-function). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-26.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#operation1d:unary:delta-of-function). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

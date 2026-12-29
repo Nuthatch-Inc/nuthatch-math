@@ -4,6 +4,7 @@ import {
   operationTypes1D, describeOperation1D, operate1D,
   butterworthSection, notchSection, predictionSection, causalFilterRoots, causalFilterResponse,
 } from '@nuthatch/math/operate1d';
+import { DeltaInputError } from '@nuthatch/math/signals/operations/unary/DeltaOfFunctionOp.js';
 
 function close(actual, expected) {
   assert.equal(actual.length, expected.length);
@@ -22,6 +23,29 @@ test('Walsh needs explicit initialization and applies the requested row ordering
 
 test('Hankel requires an explicitly supplied OpenCV module', () => {
   assert.throws(() => operate1D({ operation: 'hankel', input: { real: [1, 1, 1, 1] } }), /setOpenCV/);
+});
+
+test('Delta of a Function rounds the combined impulse weight at the limits of binary64', () => {
+  const weights = (real, circular = false) => operate1D({
+    operation: 'delta-of-function', input: { real }, params: { circular },
+  }).real;
+  // The smaller shares are just below 4/9 and 16/27 of one subnormal unit.
+  const q = Number.MIN_VALUE;
+  assert.equal(weights([-q, 1.5])[1], 0);
+  assert.equal(weights([-3 * q, 2.25])[1], q);
+  // Each contribution rounds to zero separately. Together they give about 3q/4.
+  assert.equal(weights([-q, 2, -2 * q])[1], q);
+  assert.equal(weights([2, -2 * q, -q], true)[0], q);
+  const steep = 1.5 * 2 ** 1023;
+  assert.equal(weights([-steep, 0, steep])[1], 1 / steep);
+
+  // The first weight is about 1/8 of a rounding step below MAX_VALUE.
+  const h = 2 ** -1026;
+  assert.equal(weights([-h, h + 3 * 2 ** -1053])[0], Number.MAX_VALUE);
+  // Here 49s/(64s)² = 2¹⁰²⁴, beyond the finite range.
+  const s = 49 * 2 ** -1036;
+  assert.throws(() => weights([-15 * s, 49 * s]), DeltaInputError);
+  assert.throws(() => weights([0, 0]), DeltaInputError);
 });
 
 test('each built-in array operation accepts its own settings and returns independent channels', () => {

@@ -1,9 +1,9 @@
 // Run after npm install. Everything from packing through execution is offline.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -22,6 +22,24 @@ export async function verifyInstallation(check) {
     assert.deepEqual(contents.filter(file => !expected.includes(file)), [], 'Unexpected files in archive');
     assert.deepEqual(expected.filter(file => !contents.includes(file)), [], 'Missing files in archive');
     assert.deepEqual(expected, [...new Set(contents)], 'Keep the archive inventory sorted and unique');
+    // A guide in the installed package can link to other packaged files.
+    // The Handbook stays on GitHub, so those links need the matching release tag.
+    const repository = 'https://github.com/Nuthatch-Inc/nuthatch-math/blob/';
+    for (const file of contents.filter(name => name.endsWith('.md'))) {
+      const guide = readFileSync(join(root, file), 'utf8');
+      for (const [, url] of guide.matchAll(/\]\(([^)]+)\)/g)) {
+        if (url.startsWith(repository)) {
+          const prefix = repository + 'v' + archive.version + '/';
+          assert.ok(url.startsWith(prefix), file + ' references another release: ' + url);
+          const target = url.slice(prefix.length).split('#')[0];
+          assert.ok(target.startsWith('handbook/') && !target.includes('..'), url);
+          if (existsSync(join(root, 'handbook'))) assert.ok(existsSync(join(root, target)), url);
+        } else if (!/^(?:https?:|#)/.test(url)) {
+          const target = posix.join(posix.dirname(file), url.split('#')[0]);
+          assert.ok(contents.includes(target), file + ' links outside the archive: ' + url);
+        }
+      }
+    }
     mkdirSync(consumer);
     writeFileSync(join(consumer, 'package.json'), '{"private":true,"type":"module"}\n');
     npm(consumer, 'install', '--omit=dev', join(staging, archive.filename));

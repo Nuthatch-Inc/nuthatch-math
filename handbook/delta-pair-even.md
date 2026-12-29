@@ -4,10 +4,10 @@
 
 ## Summary
 
-Symmetric pair of Dirac delta functions at $\pm b_0$ from center; total area is $2A_0$.
+The even delta pair places two impulses of equal weight at equal distances from the center. Their combined weight is twice the weight of one impulse. A finite grid can leave one or both impulses outside the plot.
 
 $$
-A_0 \cdot \left[\delta(x - x_0 - b_0) + \delta(x - x_0 + b_0)\right]
+A_0\delta\left(x-x_0+b_0\right) + A_0\delta\left(x-x_0-b_0\right)
 $$
 
 ## Parameters
@@ -19,7 +19,7 @@ $$
 ## Properties
 
 - Even symmetry about the center: $f(x_0+t)=f(x_0-t)$
-- Total area: $2A_0$
+- The two ideal impulses have a total signed area of $2A_0$.
 - Two delta functions at positions $x_0 - b_0$ and $x_0 + b_0$
 - Both deltas have identical amplitude $A_0$
 
@@ -108,7 +108,7 @@ support is empty.
 <!-- shared:fourier -->
 ## Fourier Transform
 
-The Fourier transform of an even delta pair is a cosine:
+At center zero, the Fourier transform of the ideal even pair is a cosine wave. Each impulse contributes a complex exponential, and the imaginary parts cancel.
 
 ```math
 \mathcal{F}\left\{A_0 \cdot \left(\delta[x + b_0] + \delta[x - b_0]\right)\right\} = 2A_0 \cos[2\pi b_0 \xi]
@@ -118,7 +118,7 @@ For center $x_0\ne0$, multiply this expression by
 $e^{-2\pi\mathrm{i}\xi x_0}$. Symmetry about a shifted center does not imply a
 purely real or imaginary spectrum in the original coordinate system.
 
-This is the dual of the cosine transform (which produces delta pairs). The spacing $b_0$ determines the oscillation frequency of the resulting cosine in the frequency domain—wider spacing produces faster oscillation. This relationship is fundamental to understanding interference patterns in optics.
+As the spacing increases, the cosine oscillates more rapidly as the frequency changes. The Fourier transform of a cosine wave also produces a pair of impulses with equal weights.
 
 ## Applications
 
@@ -139,9 +139,9 @@ An impulse outside the grid contributes nothing to the sum.
 
 ---
 
-[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=delta-pair-even) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-27, for readability by GPT-6.1 Terra High on 2026-12-27, for editing by GPT-6.3 Astra Max on 2026-12-28.
+[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=delta-pair-even) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-29, for readability by GPT-6.3 Astra Max on 2026-12-29, for editing by GPT-6.3 Astra Max on 2026-12-29.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal1d:delta-pair-even). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-25.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal1d:delta-pair-even). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

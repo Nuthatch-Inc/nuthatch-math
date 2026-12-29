@@ -1,12 +1,32 @@
 // For phases reduced to [-π/4, π/4], the Taylor remainders are below
 // 2.5e-8 for cosine and 2e-9 for sine.
-export const REDUCED_PHASOR_GLSL = `
-vec2 reducedPhasor(float x) {
+// Keep the polynomial identical in all callers. When two WebGL contexts
+// evaluate the same editable polar signal, Metal may fuse a product with
+// its following addition in just one context. phaseSum receives the rounded
+// product separately. Only the polar shader needs that precision helper.
+function reducedSeries(name, separateProducts) {
+    function polynomial(denominator, ...coefficients) {
+        let tail = `t / ${denominator}`;
+        for (const coefficient of coefficients) {
+            const sum = separateProducts
+                ? `phaseSum(${coefficient}, ${tail}).x`
+                : `(${coefficient} + ${tail})`;
+            tail = `t * ${sum}`;
+        }
+        return separateProducts ? `phaseSum(1.0, ${tail}).x` : `(1.0 + ${tail})`;
+    }
+    return `
+vec2 ${name}(float x) {
     float t = x * x;
-    float c = 1.0 + t * (-0.5 + t * (1.0/24.0 + t * (-1.0/720.0 + t/40320.0)));
-    float s = x * (1.0 + t * (-1.0/6.0 + t * (1.0/120.0 + t * (-1.0/5040.0 + t/362880.0))));
+    float c = ${polynomial('40320.0', '-1.0/720.0', '1.0/24.0', '-0.5')};
+    float s = x * ${polynomial('362880.0', '-1.0/5040.0', '1.0/120.0', '-1.0/6.0')};
     return vec2(c, s);
 }
+`;
+}
+export const POLAR_PHASOR_GLSL = reducedSeries('polarSinCos', true);
+export const REDUCED_PHASOR_GLSL = `
+${reducedSeries('reducedPhasor', false)}
 vec2 applyPhasorQuadrant(vec2 root, int quadrant) {
     int k = quadrant & 3;
     if (k == 0) return root;

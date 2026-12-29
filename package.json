@@ -1,6 +1,6 @@
 {
   "name": "@nuthatch/math",
-  "version": "0.2.0-rc.0",
+  "version": "0.2.0-rc.1",
   "description": "Signal generation, Fourier analysis, image processing and computational optics for complex signals and images",
   "type": "module",
   "private": true,

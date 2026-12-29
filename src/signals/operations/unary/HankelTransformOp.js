@@ -12,12 +12,14 @@ function mathDefinition({ direction, order = 0 } = {}) {
   const phase = inverse ? '\\imagunit' : '(-\\imagunit)';
   const factor = order === 0 ? '' : order === 1 ? phase : phase + '^{' + order + '}';
   const lines = inverse ? [
-    'q=2\\pi |n|',
+    'd=\\min(|n|,N-|n|)',
+    'q=2\\pi d',
     'w(\\rho)=F(\\rho)J_{' + order + '}(q\\rho)',
     '\\tilde g[n]=2\\pi' + factor,
     '\\times\\int_0^{1/2}w(\\rho)\\,\\rho\\,d\\rho',
   ] : [
-    'q=2\\pi |k|/N',
+    'd=\\min(|k|,N-|k|)',
+    'q=2\\pi d/N',
     'w(r)=g(r)J_{' + order + '}(qr)',
     'F[k]=2\\pi' + factor,
     '\\times\\int_0^{N/2}w(r)\\,r\\,dr',

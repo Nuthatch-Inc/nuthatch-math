@@ -100,7 +100,11 @@ console.log(polar.real[32 * 64 + 32]);     // The angle at the origin is zero.
 
 Set `mode` on each factor. For example, multiplying two imaginary factors
 gives a real signal with a minus sign. The first factor defaults to zero and
-the second to one.
+the second to one. To draw a function of Y alone, supply a constant for X.
+For example, `params: { xTerm: { type: 'constant' }, yTerm: ramp }` repeats
+the same ramp in every column. If you leave out `xTerm`, the default
+zero multiplies the ramp and the entire image is zero. The same rule
+applies to `rTerm` when you supply only an angular function.
 
 Polar angles are in degrees measured from positive X toward positive Y.
 For a factor that requires regularly spaced samples, Chirplet samples both

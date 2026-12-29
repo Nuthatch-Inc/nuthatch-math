@@ -149,7 +149,7 @@ See the [X/Y Separable (Cartesian) implementation](../src/signals/generators2d/s
 
 [Documentation Article](https://chirplet.xyz/?app=Documentation&topic=xy-separable) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-27, for readability by GPT-6.1 Terra High on 2026-12-27, for editing by GPT-6.3 Astra Max on 2026-12-28.
 
-[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal2d:xy-separable). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-28.
+[Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#signal2d:xy-separable). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 
 Maintained by Juliet Fiss. Email [jtotheuliet@gmail.com](mailto:jtotheuliet@gmail.com) for corrections.
 

@@ -43,6 +43,16 @@ ${SCALED_RATIO_GLSL}
 ${COMPENSATED_ADD_GLSL}
 ${NONFINITE_MAGNITUDE_GLSL}
 
+// Compare finite components in their stored order, including subnormal
+// values on GPUs that flush them to zero. The two signed zeros compare equal.
+int componentOrder(float value) {
+    int bits = floatBitsToInt(value);
+    return bits < 0 ? -(bits & 0x7fffffff) : bits;
+}
+float componentValue(int order) {
+    return uintBitsToFloat(uint(abs(order)) | (order < 0 ? 0x80000000u : 0u));
+}
+
 vec2 valueAt(vec4 v) {
     if (u_mode == 1) {
         return vec2(v.r * v.r + v.g * v.g, 0.0);
@@ -60,7 +70,8 @@ void main() {
     vec2 minima = vec2(0.0);
     vec2 maxima = vec2(0.0);
     bool hasValue = false;
-    float normScale = 0.0;
+    uint normScale = 0u;
+    int rangeLow = 0, rangeHigh = 0;
     float normSum = 0.0;
     float peakCount = 0.0;
     vec2 taps = vec2(0.0);
@@ -91,23 +102,27 @@ void main() {
                     outColor = vec4(uintBitsToFloat(0x7f800000u), 0.0, 0.0, 1.0);
                     return;
                 }
-                float sampleScale = rawValue.r;
+                // Positive magnitudes sort by their unsigned Float32 words.
+                uvec2 magnitude = floatBitsToUint(rawValue.rg) & 0x7fffffffu;
+                uint sampleScale = magnitude.x;
                 float sampleSum = rawValue.g;
                 // Normalized correlation can receive two separate textures
                 // for the same field. The spare blue lane records any
                 // difference on the aligned grid, with no tolerance.
                 if (u_mode == 7 && u_otherOrigin.x >= 0) {
                     vec2 other = texelFetch(u_other, p + u_otherOrigin, 0).rg;
-                    different = different || any(notEqual(rawValue.rg, other));
+                    different = different || componentOrder(rawValue.r) != componentOrder(other.r)
+                        || componentOrder(rawValue.g) != componentOrder(other.g);
                 } else if (u_mode == 9) {
                     different = different || rawValue.b != 0.0;
                 }
                 if (u_displayRange) {
                     // Display uses BA for the component range.
-                    float low = u_mode == 8 ? min(rawValue.r, rawValue.g) : rawValue.b;
-                    float high = u_mode == 8 ? max(rawValue.r, rawValue.g) : rawValue.a;
-                    minima.x = hasValue ? min(minima.x, low) : low;
-                    maxima.x = hasValue ? max(maxima.x, high) : high;
+                    vec2 pair = u_mode == 8 ? rawValue.rg : rawValue.ba;
+                    int a = componentOrder(pair.x), b = componentOrder(pair.y);
+                    int low = min(a, b), high = max(a, b);
+                    rangeLow = hasValue ? min(rangeLow, low) : low;
+                    rangeHigh = hasValue ? max(rangeHigh, high) : high;
                     hasValue = true;
                 } else if ((u_mode == 8 || u_mode == 10) && taps.x >= 0.0) {
                     // BA keeps up to two one-based sample positions. Zero
@@ -115,7 +130,6 @@ void main() {
                     // fit exactly. Check stored bits, including subnormals.
                     vec2 part = rawValue.ba;
                     if (u_mode == 8) {
-                        uvec2 magnitude = floatBitsToUint(rawValue.rg) & 0x7fffffffu;
                         if ((magnitude.x | magnitude.y) == 0u) part = vec2(0.0);
                         else {
                             int site = p.y * u_srcW + p.x + 1;
@@ -129,8 +143,9 @@ void main() {
                     }
                 }
                 if (u_mode == 7 || u_mode == 8) {
-                    sampleScale = max(abs(rawValue.r), abs(rawValue.g));
-                    vec2 normalized = sampleScale == 0.0 ? vec2(0.0) : vec2(scaledRatio(rawValue.r, sampleScale), scaledRatio(rawValue.g, sampleScale));
+                    sampleScale = max(magnitude.x, magnitude.y);
+                    float scale = uintBitsToFloat(sampleScale);
+                    vec2 normalized = sampleScale == 0u ? vec2(0.0) : vec2(scaledRatio(rawValue.r, scale), scaledRatio(rawValue.g, scale));
                     sampleSum = dot(normalized, normalized);
                 }
                 // The last energy lane counts pixels attaining the largest
@@ -139,10 +154,10 @@ void main() {
                     float count = u_mode == 7 ? 1.0 : rawValue.a;
                     peakCount = sampleScale > normScale ? count : peakCount + count;
                 }
-                float nextScale = max(normScale, sampleScale);
-                if (nextScale > 0.0) {
-                    float a = scaledRatio(normScale, nextScale);
-                    float b = scaledRatio(sampleScale, nextScale);
+                uint nextScale = max(normScale, sampleScale);
+                if (nextScale != 0u) {
+                    float a = scaledRatio(uintBitsToFloat(normScale), uintBitsToFloat(nextScale));
+                    float b = scaledRatio(uintBitsToFloat(sampleScale), uintBitsToFloat(nextScale));
                     float previous = normSum * a * a;
                     float next = sampleSum * b * b;
                     normSum = (u_mode == 8 || u_mode == 10) ? max(previous, next) : previous + next;
@@ -177,11 +192,12 @@ void main() {
         return;
     }
     if (u_mode == 8 || u_mode == 10) {
-        outColor = vec4(normScale, normSum, u_displayRange ? vec2(minima.x, maxima.x) : taps);
+        outColor = vec4(uintBitsToFloat(normScale), normSum,
+                         u_displayRange ? vec2(componentValue(rangeLow), componentValue(rangeHigh)) : taps);
         return;
     }
     if (u_mode == 7 || u_mode == 9) {
-        outColor = vec4(normScale, normSum, different ? 1.0 : 0.0, peakCount);
+        outColor = vec4(uintBitsToFloat(normScale), normSum, different ? 1.0 : 0.0, peakCount);
         return;
     }
     if (u_mode == 4 || u_mode == 5 || u_mode == 6 || u_mode == 13) {

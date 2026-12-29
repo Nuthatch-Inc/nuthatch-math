@@ -57,27 +57,10 @@ float divideScalar(float numerator, float denominator) {
     return numerator / denominator;
 }
 
-// With |a| >= |b| the addition error is b - (sum - a). Use the
-// stored significands to form sum - a. In float-only arithmetic a shader
-// optimizer can simplify b - ((a+b) - a) to zero. Cancellation by more
-// than one exponent step makes the original subtraction exact.
-vec2 phaseSum(float a, float b) {
-    if (abs(a) < abs(b)) { float t = a; a = b; b = t; }
-    float s = a + b;
-    if (s == a) return vec2(s, b);
-    uint x = floatBitsToUint(abs(a)), y = floatBitsToUint(abs(s));
-    uint ex = x >> 23u, ey = y >> 23u, e = min(ex, ey);
-    if (e == 0u || ey == 255u || ey + 1u < ex) return vec2(s, 0.0);
-    int diff = int(phaseSignificand(y) << (ey - e)) - int(phaseSignificand(x) << (ex - e));
-    float change = sign(a) * (float(diff) / 8388608.0) * uintBitsToFloat(e << 23u);
-    return vec2(s, b - change);
-}
-
 vec2 combinePhase(vec2 a, vec2 b) {
     if (u_operation == 2 || u_operation == 3) {
         if (u_operation == 3) b = -b;
-        vec2 s = phaseSum(a.x, b.x);
-        return phaseSum(s.x, s.y + (a.y + b.y));
+        return phaseAdd(a, b);
     }
     if (u_operation == 4) {
         vec2 p = phaseProduct(a, b);
@@ -162,6 +145,7 @@ void main() {
  */
 export const FS_COMBINE_COMPLEX = `#version 300 es
 ${BINARY_INPUTS}
+${PHASE_PRODUCT_GLSL}
 
 void main() {
     vec4 valA, valB;
@@ -194,8 +178,9 @@ void main() {
         imagPart = b - d;
     } else if (u_operation == 4) {
         // Complex MULTIPLY: (a + bi) * (c + di) = (ac - bd) + (ad + bc)i
-        realPart = a * c - b * d;
-        imagPart = a * d + b * c;
+        vec2 product = complexProduct(valA.rg, valB.rg);
+        realPart = product.x;
+        imagPart = product.y;
     } else if (u_operation == 5) {
         // Scale before squaring: small/large finite operands must retain their
         // quotient. Only an exactly zero denominator follows the zero policy.
