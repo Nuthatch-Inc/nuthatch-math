@@ -77,7 +77,7 @@ The [complex coordinates routine](../src/complex.js) supplies the measured phase
 
 ---
 
-[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=phase-unwrap-2d) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-29, for readability by GPT-6.3 Astra Max on 2026-12-29, for editing by GPT-6.3 Astra Max on 2026-12-29.
+[Documentation Article](https://chirplet.xyz/?app=Documentation&topic=phase-unwrap-2d) last reviewed for correctness by GPT-6.3 Astra Max on 2026-12-29, for readability by GPT-6.3 Astra Max on 2026-12-29, for editing by GPT-6 on 2026-12-29.
 
 [Documentation of code correctness](https://chirplet.xyz/tools/chirplet-audit/#handbook:phase-unwrap-2d). Numerical results last checked by GPT-6.3 Astra Max on 2026-12-29.
 

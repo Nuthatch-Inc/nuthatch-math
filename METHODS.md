@@ -20,6 +20,66 @@ Suppose a phase expression subtracts 100,000,000 from 100,000,000.25 radians. A 
 
 The [separable shaders](src/shaders/separable.js) use the same arithmetic for X and Y factors and for radius and angle factors. For sampled polar signals, interpolation includes the corrections from both neighboring samples. This calculation preserves information in a phase supplied by the author. Unwrapping a measured phase is a separate problem. The correction cannot restore digits that an earlier calculation already discarded.
 
+### Comparing phase with the generating formula
+
+A wave with phase $\phi$ has the same complex value if we add any whole number of turns to $\phi$. When Chirplet knows the formula, we can test whether Quick unwrap or Full optimization recovers the particular phase that generated the wave.
+
+We wrote the [reference calculation](src/operations2d/util/phaseReference2D.js) from the equations used by the signal generators. It runs independently of SNAPHU. For a signal defined by magnitude and phase, it reads the phase terms before conversion to real and imaginary parts. A negative amplitude contributes another $\pi$ radians. A zero amplitude has no defined phase. An angle of zero at nonzero amplitude is a valid observation.
+
+For a single Fourier Basis, Gabor, Chirp, Thin Lens, Gaussian Beam or Lenslet Array, the calculation evaluates the phase at the generator's sample coordinates before reducing it modulo $2\pi$. The lenslet calculation uses the [local position within a lens](src/shaders/lensletOffsets.js). These functions share parameter conventions with the corresponding generators. For independent checks we used direct numerical evaluations of the equations, including a search over neighboring lens centers.
+
+Let $u(p)$ be the estimated phase at pixel $p$ and $f(p)$ the reference. Compute $k(p)=\operatorname{round}((u(p)-f(p))/(2\pi))$. Use the center pixel as the reference point $c$, or the closest pixel with defined phase if the center has no phase. The difference displayed in radians is $2\pi[k(p)-k(c)]$. A uniform shift by any whole number of turns disappears. The count can change if a different reference point lies across a jump. All disconnected regions use the same reference point.
+
+The comparison excludes pixels with undefined phase. Those samples still reach the unwrapping solver. A large phase can also exceed the precision of the floating-point calculation. The comparison checks the size of the phase and the agreement of the wrapped angles before reporting a turn count. Agreement on this test does not guarantee that a measured field has a unique solution.
+
+The Chirplet source includes the browser test `tools/phase-unwrapping/phase-comparison.chrome.mjs`. It checks both estimates against a known glass thickness step, then changes the phase step by one turn. The complex samples stay the same while the correct comparison changes.
+
+### Which combinations of functions have a known phase?
+
+The [expression calculation](src/operations2d/util/phaseComposition2D.js) is our own implementation. It follows the multiplication rule for complex numbers and the geometry of vector addition. Earlier Chirplet experiments followed a pair of one-dimensional wave packets. In two dimensions we use a bound over the entire rectangle between the outermost sample centers. We did not adapt an unwrapping solver to make this decision.
+
+The expression parser preserves parentheses. Multiplication adds phases wherever the product is nonzero. A positive aperture changes which pixels have a defined phase. A negative amplitude adds half a turn. For a supported wave we represent the phase and, where possible, the natural logarithm of the magnitude by quadratic polynomials. A product adds both polynomials. The lenslet array uses local coordinates within each lens.
+
+For a sum of two waves $A e^{i p}+B e^{i q}$, with $A,B>0$, let $r=\log A-\log B$ and $d=q-p$. Where $r>0$, the phase of the sum differs from $p$ by less than a quarter turn because $A+B\cos d>0$. When $r<0$, the same argument applies to $q$. To switch references, find one integer $n$ for which $|d-2\pi n|<\pi$ wherever $r=0$. At equal amplitudes the sum then points halfway between the angles $p$ and $q-2\pi n$. The two choices of reference agree on the turn count.
+
+Chirplet checks two different sources of error. First, an exact zero between pixels can prevent a continuous choice of phase. Second, at a pixel where the two waves almost cancel, rounding errors in the waves can change the measured angle of their sum.
+
+**Between pixels.** The graphics processor evaluates the sign of $r$ in single precision. We require the two choices of reference to agree throughout a narrow region $|r|\le b$ around equality. We set $b=16\cdot 2^{-23}(1+M)$, where $M$ is the sum of the largest absolute contributions from the six terms of $r$ on the rectangle. We also require more than $2^{-16}$ radian of clearance from opposition in this region. This leaves room for rounding in the calculation of the turn offset.
+
+For any real slope $s$, write $d=(d-sr)+sr$. We bound the polynomial $d-sr$ on the rectangle and extend that interval by $b|s|$ on each side. Intersecting the resulting intervals for several slopes sharpens both limits. We use zero and the ratios of corresponding nonconstant coefficients. For the quadratic in each coordinate, we check the endpoints and any interior extremum. We bound the mixed term separately.
+
+If one offset cannot cover two crossing curves, we look for a line through the center along which one wave remains stronger. Its phase connects the two halves. Each half may use a different offset for the other wave. We try both coordinate axes. For a tilted quadratic we also try a line perpendicular to the direction of most negative curvature of the log magnitude ratio for the wave that dominates at the center.
+
+We rotate the polynomial coefficients and bound the part of each strip inside the original image. This matters near corners, where a bounding rectangle in rotated coordinates can include a cancellation outside the image. Both halves include the center line. The stronger wave must remain stronger across a narrow band around that line, so rounding the side of the line cannot change the turn count. Repeated bisection can refine the bounds on a strip without interpolating any image pixels.
+
+**At the pixels.** Suppose each input wave has an error of at most a fraction $e$ of its magnitude. By the triangle inequality the relative error in their sum $S$ is at most $e(A+B)/|S|$. We require either $|r|$ or the angular distance from opposition to exceed $2^{-10}$ at each sample. This limits the amplification factor to less than 2,050. We bound groups of pixels together and split an ambiguous group between adjacent rows or columns. This second check can skip the space between pixels because the first check already covered it. Either test can withhold the comparison if it runs out of subdivisions.
+
+The graphics code takes the angle of the completed complex sum and chooses the turn nearest the selected reference. This comparison tests turn assignment. It cannot independently verify every digit of the input angle. All margins are engineering choices for finite precision. A continuous phase can exist even when these sufficient tests decline to offer one.
+
+**Sums with three or more terms.** We first check the inexpensive cases. A single term can outweigh all the others together, or every term can point within a right angle of the first wave. A more general test uses the direction of the whole sum.
+
+Let $S=\sum_j A_j e^{i p_j}$, and choose one candidate wave with phase $g$. For each small rectangle we seek a direction $\theta$ from $0,\pi/4,-\pi/4$ for which
+
+$$
+\sum_j A_j \bigl(\cos(p_j-g-\theta)-2^{-10}\bigr)>0
+$$
+
+throughout the rectangle. We divide by the positive amplitude of the candidate wave. We bound each cosine from below over its phase interval. When the resulting factor is negative we multiply by the upper bound on relative amplitude. A positive factor uses the lower bound. This gives a lower bound for the total projection.
+
+The inequality keeps the sum away from zero and puts its angle relative to $g$ strictly between $-3\pi/4$ and $3\pi/4$. Neighboring rectangles can use different directions because every accepted angle avoids the same cut along the negative real axis. Consequently the principal angle relative to $g$ is continuous throughout the image. The displayed phase can safely select the turn nearest to $g$ when the sample agrees with the bound.
+
+When amplitudes are constant, separately bounding the cosines can lose information. One wave may decrease exactly where another increases. In each box let $t_j$ be the relative phase at its center after subtracting $\theta$, and $h_j$ the change from the center. The inequality
+
+$$
+\cos(t_j+h_j) \ge \cos t_j - h_j\sin t_j - \tfrac12 h_j^2
+$$
+
+follows from Taylor's theorem because the second derivative of cosine is at least $-1$. We add the signed polynomials $-A_j h_j\sin t_j$ before bounding their total variation. Only the squared remainder needs a separate bound for each term. This can resolve an apparently ambiguous box without reducing the margin.
+
+We try at most five candidate waves in descending order of amplitude at the center. For each candidate we allow at most 128 subdivision boxes. If we cannot establish a bound we withhold the comparison. Subtraction rotates the subtracted terms by half a turn. A product may include one supported sum. Division, unsupported generators and combinations outside the numerical limits can still leave the phase unresolved.
+
+The Chirplet research scripts `tools/phase-unwrapping/beam-exchanges.mjs` and `tools/phase-unwrapping/composed-phase.mjs` check the rule against geometric intersections and continuous paths with bounded angular steps. The companion `beam-exchanges.chrome.mjs` compares every pixel of 889 recovered examples with those independent paths. The package tests include moving a near cancellation from between columns onto a sampled column.
+
 ### Reproducing a polar image
 
 A small error in a coordinate can make a large difference to a Step function. The function equals 0.5 on its boundary and 1 just beyond it. We derived the following corrections for the [polar coordinate calculations](src/shaders/separable.js) from the equations for radius and angle.
@@ -75,11 +135,15 @@ These techniques require the input values to survive storage. They cannot recove
 
 For a pure imaginary input, $\exp(iy)$ has magnitude one. In a test with $y=10^8$, a software graphics renderer returned 1 for both cosine and sine. That pair has magnitude $\sqrt{2}$. The [complex exponential](src/operations2d/unary/Exp2DOp.js) now uses our existing [angle reduction](src/shaders/trigonometry.js) to compute a single pair from the stored angle. [Power](src/operations2d/unary/Power2DOp.js) uses the same calculation when the exponent can make the angle large. For exponents of absolute value at most 4,096 the reduced angle is bounded, so the shader can use the shorter calculation.
 
+Near a whole turn, a small error in the sine can reverse the sign of a weak imaginary component. For example, $\sin(6\pi-10^{-9})$ is approximately $-10^{-9}$. We use the angle addition identities to remove the nearest multiple of $\pi/2$ before evaluating the sine and cosine. For $|x|\le4096$ radians, we derived an integer calculation for that subtraction. The approximation to $\pi/2$ with 30 binary digits after the point has numerator $411775\times4096-687$ and denominator $2^{30}$. The shader subtracts the coarse multiple first, scales the small remainder by 4096, then adds back the correction of 687 per quarter turn. This order keeps the intermediate integers in range. Finally it subtracts the remaining $6.0771005065\times10^{-11}$ radian per quarter turn in floating point.
+
+We wrote this reduction for Nuthatch Math. The constants come from rounding $2^{18}\pi/2$ and $2^{30}\pi/2$ to the nearest integers. To check a high-precision phase, form a 32-bit float from the original value and another from the remainder. Compare the imaginary component after conversion to Cartesian coordinates with the sine of the original angle in double precision. Check both signs of a small offset from a whole turn. At exactly zero magnitude the phase is undefined, and a computed value near zero can still be affected by rounding.
+
 This preserves the direction corresponding to the angle supplied to the calculation. If the original angle was rounded on input, phase changes smaller than that rounding step are already lost.
 
 ### Gaussian width and shape
 
-The [Gaussian article](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.1/handbook/gaussian.md) uses the Gaussian convention in Jack D. Gaskill’s [*Linear Systems, Fourier Transforms, and Optics*](https://www.wiley-vch.de/en/areas-interest/engineering/linear-systems-fourier-transforms-and-optics-978-0-471-29288-3). Roger L. Easton Jr. describes the generalized shape in Chapter 6 of [*Fourier Methods in Imaging*](https://onlinelibrary.wiley.com/doi/book/10.1002/9780470660102). The [signal generator](src/signals/generators/kernels.js) follows the earlier SignalShow convention and evaluates the formula directly. Taking the absolute value before the power extends the symmetric curve to fractional exponents. For exponent 2, matching the exponent to that of a normal density gives a width parameter of √(2π) times the standard deviation. The [edge generator](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.1/handbook/slanted-edge.md) takes the standard deviation itself.
+The [Gaussian article](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.2/handbook/gaussian.md) uses the Gaussian convention in Jack D. Gaskill’s [*Linear Systems, Fourier Transforms, and Optics*](https://www.wiley-vch.de/en/areas-interest/engineering/linear-systems-fourier-transforms-and-optics-978-0-471-29288-3). Roger L. Easton Jr. describes the generalized shape in Chapter 6 of [*Fourier Methods in Imaging*](https://onlinelibrary.wiley.com/doi/book/10.1002/9780470660102). The [signal generator](src/signals/generators/kernels.js) follows the earlier SignalShow convention and evaluates the formula directly. Taking the absolute value before the power extends the symmetric curve to fractional exponents. For exponent 2, matching the exponent to that of a normal density gives a width parameter of √(2π) times the standard deviation. The [edge generator](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.2/handbook/slanted-edge.md) takes the standard deviation itself.
 
 ### Bessel functions and circular diffraction
 
@@ -107,7 +171,7 @@ comes from integrating a narrow symmetric pulse through each linear
 segment. At a sign change, the segment contributes the reciprocal of its
 slope magnitude. The two endpoint weights preserve both that total and
 the position of the crossing. At a sampled zero each adjacent segment
-contributes half its usual weight. The [worked example](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.1/handbook/delta-of-function.md)
+contributes half its usual weight. The [worked example](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.2/handbook/delta-of-function.md)
 shows why the slope of the continuous function can give a different answer.
 
 For ordinary inputs the implementation divides the smaller endpoint

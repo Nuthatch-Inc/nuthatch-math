@@ -2,15 +2,21 @@ import { FRACTIONAL_TURN_GLSL } from '../gpuRuntime/integerPhaseGLSL.js';
 import { REDUCED_PHASOR_GLSL } from '../gpuRuntime/reducedPhasorGLSL.js';
 
 // Reduce radians by the nearest quarter turn for |angle| ≤ 4096 (|k| ≤ 2608).
-// Split π/2 into 201/128 and a small remainder. Keeping the first subtraction
-// in integers prevents a driver from rounding the combined multiple of π/2.
+// Subtract π/2 in two integer steps. The rounded 30-bit fraction is
+// 411775 * 4096 - 687. Its full product with |k| would overflow int32.
+// The coarse subtraction leaves at most π/4 plus rounding error, so the
+// second product fits. For nonzero k, scaled retains at most six fractional
+// bits. Preserve them before converting the small remainder back to float.
 export const BOUNDED_RADIAN_PHASOR_GLSL = `
 ${REDUCED_PHASOR_GLSL}
 vec2 boundedRadianPhasor(float angle) {
     int quadrant = int(floor(angle * 0.63661977236758134 + 0.5));
     if (quadrant == 0) return reducedPhasor(angle);
-    int coarse = int(floor(angle)) * 128 - quadrant * 201;
-    float x = (float(coarse) / 128.0 + fract(angle)) - float(quadrant) * 0.00048382679489661923;
+    float scaled = abs(angle) * 262144.0;
+    int q = abs(quadrant);
+    int coarse = int(scaled) - 411775 * q;
+    int fine = 4096 * coarse + int(fract(scaled) * 4096.0) + 687 * q;
+    float x = (float(fine) * 9.31322574615478515625e-10 - float(q) * 6.0771005065061926e-11) * sign(angle);
     return applyPhasorQuadrant(reducedPhasor(x), quadrant);
 }
 `;

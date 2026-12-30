@@ -2,9 +2,9 @@
 
 Use the Nuthatch Math Library to create signals and images, apply filters, analyze spectra and model optical systems. You can start with measurements or sample a mathematical function. Chirplet calls the same numerical code from its signal editors and operators. A separate program can call that code without installing Chirplet.
 
-**Release candidate 0.2.0-rc.1.** Install from the archive or build from source. The [MIT License](LICENSE) covers the original library code. The [third-party notices](THIRD_PARTY_NOTICES.md) identify other components, their authors and the terms for using them.
+**Release candidate 0.2.0-rc.2.** Install from the archive or build from source. The [MIT License](LICENSE) covers the original library code. The [third-party notices](THIRD_PARTY_NOTICES.md) identify other components, their authors and the terms for using them.
 
-The [Nuthatch Math Handbook](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.1/handbook/README.md) covers 238 topics, from generating a signal to reconstructing an image. Open [Besinc](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.1/handbook/besinc.md) to see the formula, learn what each parameter changes and locate the first dark ring in a diffraction pattern. You can run the example in Node.js. The test suite runs the code in every article and checks each number against the table. The articles and figures are available in the source repository.
+The [Nuthatch Math Handbook](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.2/handbook/README.md) covers 238 topics, from generating a signal to reconstructing an image. Open [Besinc](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.2/handbook/besinc.md) to see the formula, learn what each parameter changes and locate the first dark ring in a diffraction pattern. You can run the example in Node.js. The test suite runs the code in every article and checks each number against the table. The articles and figures are available in the source repository.
 
 [Where the calculations come from](METHODS.md) explains which methods we implemented ourselves, which came from earlier projects and how to check the results. For example, you can generate the Bessel coefficients from rational numbers and compare the resulting functions with an independent integral.
 
@@ -13,7 +13,7 @@ The [Nuthatch Math Handbook](https://github.com/Nuthatch-Inc/nuthatch-math/blob/
 In a project that uses Node.js and npm, install the local archive. Replace the path with the location of your copy.
 
 ```sh
-npm install /path/to/nuthatch-math-0.2.0-rc.1.tgz
+npm install /path/to/nuthatch-math-0.2.0-rc.2.tgz
 node node_modules/@nuthatch/math/examples/optics.mjs
 node node_modules/@nuthatch/math/examples/signals.mjs
 ```

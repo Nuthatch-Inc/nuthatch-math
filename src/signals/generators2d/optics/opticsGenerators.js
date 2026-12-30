@@ -9,7 +9,7 @@ import { radialTargetParameters } from './radialTargetParameters.js';
 import { radialTargetSample } from './radialTargetShape.js';
 import { coordinatesAreFlat } from '../coordinateLayout2D.js';
 import { zonePlateParameters } from './zonePlateParameters.js';
-import { thinLensParameters } from './thinLensParameters.js';
+import { thinLensParameters, lensPhaseParameters } from './thinLensParameters.js';
 import { lensletArrayParameters } from './lensletArrayParameters.js';
 import { prepareGaussianBeam } from './gaussianBeamParameters.js';
 /**
@@ -49,11 +49,6 @@ function centeredCoords(dimX, dimY, centerX = 0, centerY = 0, coordinates) {
 
 // Shared quadratic phase for a single lens and every lenslet. Local lenslet
 // coordinates need not be separable (hexagonal rows are staggered).
-function lensPhaseParameters(focalLength, wavelength, pixelPitch) {
-  return { coordinateScale: pixelPitch / Math.sqrt(wavelength) / Math.sqrt(Math.abs(focalLength)),
-    phaseScale: -Math.PI * Math.sign(focalLength) };
-}
-
 function writeLensSample(out, idx, x, y, coordinateScale, phaseScale) {
   if (x === 0 && y === 0) {
     out.real[idx] = 1;

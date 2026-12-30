@@ -4,6 +4,8 @@ import {
   compose2D, describeGenerator2D, generate2D, generatorTypes2D, prepareImage2D, resizeImage2D, readSampledField2D,
 } from '@nuthatch/math/generate2d';
 import { pupilToPsfOtfMtf } from '@nuthatch/math';
+import { phaseReferenceLaw } from '@nuthatch/math/operations2d/util/phaseReference2D.js';
+import { FUNCTION_TERM as T, ADD, MULTIPLY, DIVIDE, LEFT_PAREN, RIGHT_PAREN } from '@nuthatch/math/signals/tokens.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, a + ' differs from ' + b);
 
@@ -19,6 +21,99 @@ test('all 2D generators accept their own resolved settings and return rectangula
     }
     if (field.isRealOnly) assert.ok(field.imag.every(value => value === 0), type);
   }
+});
+
+test('an analytical reference follows multiplication and rejects a cancellation between samples', () => {
+  const formula = (terms, combineRule) => phaseReferenceLaw({
+    dimensionX: 32, dimensionY: 16, zeroCentered: false, yAxisMode: 'image',
+    representation: 'complex', complexExpression: { terms, combineRule },
+  });
+  const term = (functionType, params) => ({coordinateSystem: 'analytic', functionType, params});
+  const wave = width => term('fourier-basis', { width });
+  const product = formula([wave(3), wave(4)], [T, MULTIPLY, T]);
+  close(product.linear[0], 2*Math.PI*7/12);
+  close(product.center[0], 15.5);
+  close(product.constant, 15.5*product.linear[0]);
+
+  // Reversing the second wave preserves every integer sample. Only the
+  // opposite pair has a zero at the unsampled point (4.5, 0.5).
+  const beam = (centerX, sign) => term('gabor2d', { centerX, wavelength: 2, rotation: sign*Math.PI/2 });
+  const a = beam(1,1), b = beam(8,1);
+  assert.ok(formula([a,b], [T,ADD,T]).exchange);
+  assert.equal(formula([a,beam(8,-1)], [T,ADD,T]), null);
+  const mask = term('cylinder', { width: 8 });
+  assert.ok(formula([mask,a,b], [T,MULTIPLY,LEFT_PAREN,T,ADD,T,RIGHT_PAREN]).usesAngle);
+  assert.equal(formula([mask,a,b], [T,MULTIPLY,T,ADD,T]), null);
+  assert.equal(formula([a,b], [T,DIVIDE,T]), null);
+});
+
+test('a close pass between columns preserves the turn, but an exact or poorly measured cancellation does not', () => {
+  const near = (center, phase) => phaseReferenceLaw({
+    representation:'complex', dimensionX:32, dimensionY:80, zeroCentered:true, yAxisMode:'math',
+    complexExpression: { combineRule:[T,ADD,T], terms:[-1,1].map(sign=>({
+      functionType:'gabor2d', coordinateSystem:'analytic', params:{
+        sigmaX:16, sigmaY:16, wavelength:sign>0 ? 4 : 2,
+        centerX:center+4*sign, phase:sign>0 ? phase : 0,
+      },
+    })) },
+  });
+  // At the midpoint the first carrier has phase 4π and the second has
+  // phase −2π plus the offset. Crossing opposition changes one whole turn.
+  const delta = .0002;
+  const before = near(.5,Math.PI-delta), after = near(.5,Math.PI+delta);
+  close(before.exchange.delta[0]-after.exchange.delta[0],2*Math.PI-2*delta);
+  assert.equal(near(.5,Math.PI),null);
+  assert.equal(near(.5,Math.PI+1e-9),null);
+  assert.equal(near(0,Math.PI-delta),null);
+  assert.equal(near(0,Math.PI+delta),null);
+  assert.ok(near(0,Math.PI+.01));
+});
+
+test('a wave can gain two turns between separate amplitude crossings', () => {
+  const term = (functionType, params) => ({coordinateSystem: 'analytic', functionType, params});
+  const atPhase = (width, phase) => phaseReferenceLaw({
+    representation: 'complex', dimensionX: 31, dimensionY: 17, zeroCentered: true, yAxisMode: 'math',
+    complexExpression: {terms: [
+      term('gaussian2d', {sigmaX: 4, sigmaY: Math.sqrt(72)}),
+      term('gaussian2d', {amplitude: Math.exp(.5), sigmaX: 2.4, sigmaY: 12}),
+      term('fourier-basis', {width, phase}),
+    ], combineRule: [T, ADD, T, MULTIPLY, T]},
+  });
+  // Equal magnitudes at x = ±3 on the middle row. The modulated wave
+  // gains two turns across that interval in the first case. In the
+  // second it points opposite the plain Gaussian at the left crossing.
+  close(atPhase(3, 0).exchange.divider[2], 4*Math.PI);
+  assert.equal(atPhase(4, Math.PI/2), null);
+});
+
+test('tilted and multi-wave phase guides must exclude cancellations between pixels', () => {
+  const term = (functionType, params) => ({ coordinateSystem: 'analytic', functionType, params });
+  const law = (terms, combineRule) => phaseReferenceLaw({
+    representation: 'complex', dimensionX: 31, dimensionY: 17, zeroCentered: true, yAxisMode: 'math',
+    complexExpression: { terms, combineRule },
+  });
+  const rotation = Math.PI/4;
+  const tilted = phase => law([
+    term('gaussian2d', { sigmaX: 12, sigmaY: 24/Math.SQRT2, rotation }),
+    term('gaussian2d', { amplitude: Math.exp(.5), sigmaX: 12/Math.sqrt(17), sigmaY: 24, rotation }),
+    term('fourier-basis', { width: 3, phase, rotation }),
+  ], [T, ADD, T, MULTIPLY, T]);
+  const [c,s,shift] = tilted(0).exchange.divider;
+  close(Math.abs(c), Math.SQRT1_2);
+  close(Math.abs(s), Math.SQRT1_2);
+  close(Math.abs(shift), 4*Math.PI);
+  assert.equal(tilted(Math.PI), null);
+
+  // After removing the carrier this traces an ellipse. It surrounds
+  // the origin for a = 1.3 and passes through it for a = 1.6.
+  const wave = (amplitude, k) => term('fourier-basis', { amplitude, width: 2*Math.PI/k });
+  const three = a => [wave(a,1.9), wave(1,2.38), wave(.6,1.42)];
+  const sum = [T, ADD, T, ADD, T];
+  close(law(three(1.3),sum).linear[0],2.38);
+  assert.equal(law(three(1.6),sum),null);
+  const product = law([...three(1.3),wave(1,.3)], [LEFT_PAREN,...sum,RIGHT_PAREN,MULTIPLY,T]);
+  assert.equal(product.wide,true);
+  close(product.linear[0],2.68);
 });
 
 test('the coordinate origin and the direction of Y are independent on an even-height grid', () => {

@@ -1,6 +1,11 @@
 import { FUNCTION_TERM, MULTIPLY } from '../../tokens.js';
 import { getOpticsDefaults } from './opticsParameters.js';
 
+export function lensPhaseParameters(focalLength, wavelength, pixelPitch) {
+  return { coordinateScale: pixelPitch / Math.sqrt(wavelength) / Math.sqrt(Math.abs(focalLength)),
+    phaseScale: -Math.PI * Math.sign(focalLength) };
+}
+
 export function thinLensParameters(params = {}) {
   const result = getOpticsDefaults('thin-lens');
   for (const key of Object.keys(result)) {

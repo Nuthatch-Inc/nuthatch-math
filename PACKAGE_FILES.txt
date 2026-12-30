@@ -200,6 +200,8 @@ src/operations2d/util/hologramCellEncode.js
 src/operations2d/util/hologramDiagnostics.js
 src/operations2d/util/independentEigenvectors.js
 src/operations2d/util/logMagnitudePeak2D.js
+src/operations2d/util/phaseComposition2D.js
+src/operations2d/util/phaseReference2D.js
 src/operations2d/util/projectionNormals.js
 src/operations2d/util/pupilProfile.js
 src/operations2d/util/resampleOpenCVChannel.js
@@ -226,6 +228,7 @@ src/shaders/delta.js
 src/shaders/fabryPerot.js
 src/shaders/images.js
 src/shaders/index.js
+src/shaders/lensletOffsets.js
 src/shaders/newtonRings.js
 src/shaders/noise.js
 src/shaders/phaseProduct.js

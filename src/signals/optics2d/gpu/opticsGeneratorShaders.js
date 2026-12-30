@@ -31,7 +31,8 @@ import { RADIAL_TARGET_GLSL, radialTargetSample } from '../../generators2d/optic
 
 import { phaseCarrierParams, PHASE_CARRIER_UNIFORMS, PHASE_CARRIER_GLSL } from './phaseCarrier.js';
 import { PHASOR_FROM_TURNS_GLSL } from '../../../gpuRuntime/reducedPhasorGLSL.js';
-import { thinLensParameters } from '../../generators2d/optics/thinLensParameters.js';
+import { thinLensParameters, lensPhaseParameters } from '../../generators2d/optics/thinLensParameters.js';
+import { LENSLET_OFFSETS_GLSL } from '../../../shaders/lensletOffsets.js';
 import { lensletArrayParameters } from '../../generators2d/optics/lensletArrayParameters.js';
 import { prepareGaussianBeam } from '../../generators2d/optics/gaussianBeamParameters.js';
 import { gaussianBeam2D, lensletArray2D } from '../../generators2d/optics/opticsGenerators.js';
@@ -116,7 +117,7 @@ uniform float u_phaseSign;
   getShaderParams(params = {}, _dims) {
     params = thinLensParameters(params);
     return {
-      u_coordinateScale: params.pixelPitch / Math.sqrt(params.wavelength) / Math.sqrt(Math.abs(params.focalLength)),
+      u_coordinateScale: lensPhaseParameters(params.focalLength, params.wavelength, params.pixelPitch).coordinateScale,
       u_phaseSign: Math.sign(params.focalLength),
       u_centerX: params.centerX ?? 0,
       u_centerY: params.centerY ?? 0,
@@ -373,24 +374,16 @@ uniform float u_configuration;
 `,
     `
   float halfExtent = u_pitchPx * 0.5;
-  float lx = mod(mod(col, u_pitchPx) + u_pitchPx, u_pitchPx) - halfExtent;
-  float ly = mod(mod(row, u_pitchPx) + u_pitchPx, u_pitchPx) - halfExtent;
-  if (u_configuration == 1.0) {
-    float rowPitch = u_pitchPx * sqrt(3.0) * 0.5;
-    float lowerRow = floor(row / rowPitch - 0.5);
-    float offset = mod(lowerRow, 2.0) * halfExtent;
-    lx = mod(col - offset, u_pitchPx) - halfExtent;
-    ly = row - (lowerRow + 0.5) * rowPitch;
-    vec2 next = vec2(mod(col - (halfExtent - offset), u_pitchPx) - halfExtent, ly - rowPitch);
-    if (length(next) < length(vec2(lx, ly))) { lx = next.x; ly = next.y; }
-  }
+  vec2 offset = lensletOffset(col, row, u_pitchPx, u_configuration == 1.0);
+  float lx = offset.x, ly = offset.y;
   float apertureDistance = u_configuration == 2.0 ? max(abs(lx), abs(ly)) : length(vec2(lx, ly));
   if (u_fill == 0.0 || apertureDistance > halfExtent * u_fill) { outColor = vec4(0.0); return; }
   if (lx == 0.0 && ly == 0.0) { outColor = vec4(1.0, -u_phaseSign * 0.0, 0.0, 1.0); return; }
   float x = lx * u_coordinateScale;
   float y = ly * u_coordinateScale;
   float phase = -3.14159265358979 * u_phaseSign * (x * x + y * y);
-  outColor = vec4(cos(phase), sin(phase), 0.0, 1.0);`
+  outColor = vec4(cos(phase), sin(phase), 0.0, 1.0);`,
+    LENSLET_OFFSETS_GLSL
   ),
   getShaderParams(params = {}, _dims) {
     params = lensletArrayParameters(params);
