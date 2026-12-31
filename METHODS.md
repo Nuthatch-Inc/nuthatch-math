@@ -14,6 +14,17 @@ This history explains the relationship among the projects. We do not have a comp
 
 ## Inspect a numerical method
 
+### Counting boundary samples in a convolution
+
+The [rectangle generator](src/signals/generators/piecewise.js) follows the half-height edge convention in Roger Easton’s *Fourier Methods in Imaging*. The width parameter stores the distance from the center to one edge. The [cosine generator](src/signals/generators/waves.js) uses the period in samples. The [convolution code](src/signals/operations/binary/ConvolveOp.js) and its [workspace](src/signals/operations/binary/CircularProductWorkspace.js) implement the discrete convolution sum. The workspace can use a direct sum, a running sum for a rectangular filter or the convolution theorem with a Fourier transform. These comments describe the current calculations. The project history above explains what we know about the earlier implementations.
+
+With normalization off, the output at $n$ is the sum of $f[k]g[n-k]$ over the input samples. The boundary setting determines how to look up values outside the stored interval. Here are two ways to check the calculation by hand.
+
+- **Zero outside.** Two unit rectangles with half-width 8 centered on integers have 15 full samples each. At complete overlap the 15 unit products and two quarter products add to 15.5. At first contact a single quarter product remains. Integrating continuous rectangles would give 16 and 0 instead.
+- **Wrap around.** A cosine of period three has zero mean over any three consecutive samples. When an eight-sample array repeats, the first and last samples become neighbors. For samples −4 through 3 with a maximum at 0, the average at −4 is $(1-1/2+1)/3=1/2$. An array of 12 samples covers exactly four cycles, so even the averages across the boundary vanish.
+
+We derived both checks directly from the sums. The independent script `tools/textbook/independent-calculations.mjs` in Chirplet compares every output with counts of overlapping samples or an explicit list of cosine heights. The examples use real inputs and unit spacing.
+
 ### Preserving small changes in a large phase
 
 Suppose a phase expression subtracts 100,000,000 from 100,000,000.25 radians. A single 32-bit floating-point number rounds both operands to the same value, so the subtraction gives zero. Our [phase arithmetic](src/shaders/phaseProduct.js) keeps a rounded value and a small correction for each operand. It also recovers the rounding error in the product of two factors from the bits of their significands. The example then gives a quarter radian.
@@ -76,7 +87,41 @@ $$
 
 follows from Taylor's theorem because the second derivative of cosine is at least $-1$. We add the signed polynomials $-A_j h_j\sin t_j$ before bounding their total variation. Only the squared remainder needs a separate bound for each term. This can resolve an apparently ambiguous box without reducing the margin.
 
-We try at most five candidate waves in descending order of amplitude at the center. For each candidate we allow at most 128 subdivision boxes. If we cannot establish a bound we withhold the comparison. Subtraction rotates the subtracted terms by half a turn. A product may include one supported sum. Division, unsupported generators and combinations outside the numerical limits can still leave the phase unresolved.
+**When amplitudes change across the image.** Large changes in two terms can offset each other. We derived the following bounds for Chirplet from Taylor’s theorem and the squared length of a sum of vectors. They use the analytical definition alone.
+
+Measure a displacement from the center of one small rectangle. Let $z$ be the change in a term’s log amplitude and $h$ its phase change relative to the reference over that displacement. Write $t$ for its relative phase at the center after subtracting the projection direction. Apart from its amplitude at the center, the term contributes $e^z(\cos(t+h)-\epsilon)$, where $\epsilon=2^{-10}$. To bound it, set
+
+$$
+f(s)=e^{sz}(\cos(t+sh)-\epsilon),\qquad 0\le s\le 1.
+$$
+
+The constant and first derivative at zero give $\cos t-\epsilon+z(\cos t-\epsilon)-h\sin t$. The second derivative is
+
+$$
+e^{sz}\left((z^2-h^2)\cos(t+sh)-2zh\sin(t+sh)-\epsilon z^2\right).
+$$
+
+The first two coefficients have Euclidean length $z^2+h^2$. Thus if $|z|\le Z$ and $|h|\le H$ on the rectangle, the error after the first derivative is at most $e^Z((1+\epsilon)Z^2+H^2)/2$. We multiply by the central amplitude and add the signed changes of all terms before bounding the combined polynomial. We subtract each error bound separately. With constant amplitudes this reduces to the cosine estimate above.
+
+**When two waves nearly cancel.** For a sum of three waves, divide by the chosen complex wave. Its contribution becomes 1. If the other two waves have relative magnitudes $A,B$ and phases $p,q$, the squared length of their sum is
+
+$$
+(A-B)^2+4AB\cos^2((p-q)/2).
+$$
+
+The individual phases can turn rapidly while their difference stays near half a turn. We bound the magnitude difference using the endpoints of the two amplitude intervals. We bound the product by adding the two log amplitude polynomials before taking the maximum. The largest possible squared cosine occurs at the point of the phase difference interval nearest a multiple of $2\pi$. If the resulting length bound is less than $1-\epsilon(1+A_{\max}+B_{\max})$, the whole sum satisfies the projection test in direction zero. The code checks that the right side is positive before squaring it.
+
+**How much work one edit can cause.** We try at most five candidate waves, starting with the strongest at the center. A failure of the projection test at any corner eliminates that candidate. Passing at all four corners still requires a check across the entire image. With constant relative amplitudes, rotating the coordinates to follow the fastest relative phase can reduce the calculation to one direction. For unequal envelopes we retain the original boundaries so an extra corner of a rotated rectangle cannot introduce a cancellation outside the image.
+
+The initial candidates contribute 128 subdivision boxes apiece to a common limit. We divide that allowance equally among the candidates that survive the corner check. The maximum depth of a subdivision is 24. A rotated reference can use only boxes left over after the original tests. When the limit is reached without a proof we withhold the comparison. Subtraction rotates the subtracted terms by half a turn. A product may include one supported sum. Division, unsupported generators and combinations outside the numerical limits can still leave the phase unresolved.
+
+**When a constant rotation helps.** Think of the phase difference between the sum and one wave as a direction on a circle. Suppose the differences range from −110 to +150 degrees. The upper end exceeds our limit of 135 degrees. Adding 20 degrees to the reference at every point changes the range to −130 through +130 degrees. The new reference meets the angular requirement. The sum must also stay far enough from zero. The calculation still reads the angle within a turn from the actual sum.
+
+Chirplet tries this additional test for a sum of three waves with different amplitude profiles. A successful rotation must leave an empty arc wider than 90 degrees among the difference angles. Such an arc crosses a quadrant boundary. To find its endpoints we keep the first and last observed angles in each quadrant. We place the cut at the midpoint of the widest gap. The reference points in the opposite direction.
+
+The search samples the center and then divides the four edges into progressively shorter intervals. Once no gap remains wide enough for any wave, further samples cannot open a gap. We stop after at most 64 intervals per edge. This search proposes just one reference. The same projection bounds must then prove it safe over the entire rectangle. In particular, a cancellation between two rows rules it out. The disk bound centered on an actual summand no longer applies after a rotation, so this last check uses only the projection bounds.
+
+Chirplet’s independent checks in `tools/phase-unwrapping/oblique-study.mjs` use three shifted Gabor waves. Their amplitudes can balance only on two known lines. The geometry check intersects both lines with the actual image, including the space between pixels. The browser check `beam-exchanges.chrome.mjs --oblique` then compares the displayed phase at each accepted pixel with an independent continuous path. The [package test](test/generate2d.test.js) moves the two possible cancellation lines from just outside the image to the boundary and then between the two outer columns.
 
 The Chirplet research scripts `tools/phase-unwrapping/beam-exchanges.mjs` and `tools/phase-unwrapping/composed-phase.mjs` check the rule against geometric intersections and continuous paths with bounded angular steps. The companion `beam-exchanges.chrome.mjs` compares every pixel of 889 recovered examples with those independent paths. The package tests include moving a near cancellation from between columns onto a sampled column.
 
@@ -143,7 +188,7 @@ This preserves the direction corresponding to the angle supplied to the calculat
 
 ### Gaussian width and shape
 
-The [Gaussian article](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.2/handbook/gaussian.md) uses the Gaussian convention in Jack D. Gaskill’s [*Linear Systems, Fourier Transforms, and Optics*](https://www.wiley-vch.de/en/areas-interest/engineering/linear-systems-fourier-transforms-and-optics-978-0-471-29288-3). Roger L. Easton Jr. describes the generalized shape in Chapter 6 of [*Fourier Methods in Imaging*](https://onlinelibrary.wiley.com/doi/book/10.1002/9780470660102). The [signal generator](src/signals/generators/kernels.js) follows the earlier SignalShow convention and evaluates the formula directly. Taking the absolute value before the power extends the symmetric curve to fractional exponents. For exponent 2, matching the exponent to that of a normal density gives a width parameter of √(2π) times the standard deviation. The [edge generator](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.2/handbook/slanted-edge.md) takes the standard deviation itself.
+The [Gaussian article](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.3/handbook/gaussian.md) uses the Gaussian convention in Jack D. Gaskill’s [*Linear Systems, Fourier Transforms, and Optics*](https://www.wiley-vch.de/en/areas-interest/engineering/linear-systems-fourier-transforms-and-optics-978-0-471-29288-3). Roger L. Easton Jr. describes the generalized shape in Chapter 6 of [*Fourier Methods in Imaging*](https://onlinelibrary.wiley.com/doi/book/10.1002/9780470660102). The [signal generator](src/signals/generators/kernels.js) follows the earlier SignalShow convention and evaluates the formula directly. Taking the absolute value before the power extends the symmetric curve to fractional exponents. For exponent 2, matching the exponent to that of a normal density gives a width parameter of √(2π) times the standard deviation. The [edge generator](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.3/handbook/slanted-edge.md) takes the standard deviation itself.
 
 ### Bessel functions and circular diffraction
 
@@ -171,7 +216,7 @@ comes from integrating a narrow symmetric pulse through each linear
 segment. At a sign change, the segment contributes the reciprocal of its
 slope magnitude. The two endpoint weights preserve both that total and
 the position of the crossing. At a sampled zero each adjacent segment
-contributes half its usual weight. The [worked example](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.2/handbook/delta-of-function.md)
+contributes half its usual weight. The [worked example](https://github.com/Nuthatch-Inc/nuthatch-math/blob/v0.2.0-rc.3/handbook/delta-of-function.md)
 shows why the slope of the continuous function can give a different answer.
 
 For ordinary inputs the implementation divides the smaller endpoint
@@ -187,6 +232,8 @@ The [operation tests](test/operate1d.test.js) include both limits.
 
 The [basis construction](src/signals/transforms/frftBasis.js) follows the discrete Hermite approach of [Candan, Kutay and Ozaktas](https://doi.org/10.1109/78.839980). We separate the even and odd vectors before finding the eigenvectors of each block. The [shifted QR solver](methods/tridiagonal/README.md) is our own implementation. Its checks multiply the matrix by each computed eigenvector and verify that distinct vectors are orthogonal. The [package tests](test/analysis.test.js) also compare each mode with a direct Fourier sum. The order assigned to a vector determines its phase at fractional angles.
 
+The [graphics implementation](src/signals/transforms/gpuFractionalFourier.js) applies this transform at each requested angle. We wrote the [code that labels and exports the resulting image](src/signals/transforms/frftStack.js) for Chirplet. Each row corresponds to one angle. The [sample reader](src/gpuRuntime/readSignalRegion.js) can retrieve a row for the plot without copying the whole image. It accounts for the order of the rows in graphics memory so that a reader who selects the top row sees the first angle in the sequence.
+
 ### Slanted Edge
 
 The [edge profile](src/signals/generators2d/optics/slantedEdge.js) is the integral of a Gaussian. Computing a faint intensity by subtracting two values near one can round the result to zero. We use the complementary error function for this part of the image. The [derivation](methods/edge/README.md) connects the calculation with published work on scaled error functions and explains how we generated and tested our own coefficients.
@@ -200,6 +247,7 @@ The [Gamma calculation](src/signals/operations/unary/GammaOp.js) uses a local po
 | Calculation | Implementation and dependencies | A useful check |
 | --- | --- | --- |
 | Fourier transform | [JavaScript interface](src/fourier.js) with fft.js or [KissFFT](src/kissfft.js). The [WebGL implementation](src/fft/gpu-fft2d.js) operates on textures. | Compare complex samples with the [direct Fourier sum](test/reference.js). Match direction, origin and normalization first. |
+| Finite impulse response (FIR) filters | The [filter generator](src/signals/generators/firFilter.js) applies a window to a sampled sinc function. The [response calculation](src/signals/generators/firResponse.js) checks the passband and stopband on a grid of 1/16,384 cycles per sample. It also measures each transition edge, even when the edge falls between grid points. | Evaluate the complex Fourier sum of the coefficients at the reported frequencies. The reported errors describe the points tested. A larger error may occur between them. |
 | Imaging and optical transfer | The [point spread function](src/optics.js) and [transfer functions](src/transfer.js) use the pupil and allocated transform engine. | Compare the optical transfer function with circular pupil correlation in the [notebook](examples/optics.ipynb). Compare both channels before taking the magnitude. |
 | Spectrogram and chirplet response | The [spectrogram](src/signals/transforms/stft.js) transforms successive windows. The [chirplet bank](src/signals/transforms/chirplet.js) removes each trial chirp before taking the same transform. | With zero chirp rate, compare the response with the same window, hop and normalization. |
 | Wavelets | The [wavelet generators](src/signals/generators/wavelets.js) use filter coefficients based on [PyWavelets](THIRD_PARTY_NOTICES.md#pywavelets). The exact original coefficient release is unknown. | Check the wavelet family, order and scaling. The implementation also determines interpolation between the tabulated samples. |

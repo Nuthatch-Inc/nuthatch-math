@@ -217,59 +217,203 @@ function positiveProjection(terms, span, direction) {
   return jointProjection(terms, span, direction);
 }
 
-// On a small box, large changes in individual waves can cancel one
-// another. Sum their signed first-order changes before taking a bound.
-// For constant amplitude this uses cos(t+h) >= cos(t) - h sin(t) - h²/2.
-// Here h can include the quadratic phase terms inside the box.
+// For a displacement in this box let z be the change in log amplitude
+// and h the change in phase. Expand exp(z) (cos(angle+h) - margin).
+// The first derivatives add with their signs. Along the segment the
+// second derivative has magnitude at most exp(|z|)(h² + (1+margin)z²).
 function jointProjection(terms, span, direction) {
   let lower = 0;
   const change = [0,0,0,0,0,0];
   for (const { log, phase } of terms) {
-    if (log[1] || log[2] || log[3] || log[4] || log[5]) return false;
     const weight = Math.exp(log[0]);
     const angle = phase[0] - direction;
     const radius = spread(phase, span);
-    lower += weight * (Math.cos(angle) - sampleMargin - .5*radius*radius);
+    const gain = spread(log, span);
+    const height = weight*(Math.cos(angle)-sampleMargin);
     const slope = -weight*Math.sin(angle);
-    for (let i=1; i<6; i++) change[i] += slope*phase[i];
+    const error = radius*radius + (1+sampleMargin)*gain*gain;
+    lower += height - .5*weight*Math.exp(gain)*error;
+    for (let i=1; i<6; i++) change[i] += slope*phase[i] + height*log[i];
   }
-  return lower > spread(change, span);
+  return Number.isFinite(lower) && lower > spread(change, span);
+}
+
+// In a three-wave sum the other two terms can almost cancel even as
+// their common phase turns rapidly. Bound their squared length by
+// (A-B)² + 4AB cos²((p-q)/2), relative to the chosen wave of length 1.
+// A disk of this radius about 1 must stay in the right half-plane.
+function boundedPair(a, b, span) {
+  const [aLow,aHigh] = range(a.log, span);
+  const [bLow,bHigh] = range(b.log, span);
+  const maxA = Math.exp(aHigh), maxB = Math.exp(bHigh);
+  const room = 1 - sampleMargin*(1+maxA+maxB);
+  const gap = Math.max(maxA-Math.exp(bLow), maxB-Math.exp(aLow));
+  if (!(gap < room)) return false;
+
+  const [lo,hi] = range(minus(a.phase,b.phase), span);
+  const middle = (hi+lo)/2;
+  const near = Math.max(0, Math.abs(middle-tau*Math.round(middle/tau))-(hi-lo)/2);
+  const product = Math.exp(range(plus(a.log,b.log), span)[1]);
+  return gap*gap + 4*product*Math.cos(near/2)**2 < room*room;
+}
+
+function inSector(real, imag, total) {
+  const margin = total*sampleMargin;
+  return real > margin || real + Math.abs(imag) > Math.SQRT2*margin;
+}
+
+// A rejected center rules out the whole box for this guide. At a
+// single point the two oblique projections are (real ± imag)/sqrt(2).
+// Evaluate the phasors once instead of computing three interval bounds.
+function centerInSector(terms) {
+  let real = 0, imag = 0, total = 0;
+  for (const { log, phase } of terms) {
+    const weight = Math.exp(log[0]);
+    total += weight;
+    real += weight*Math.cos(phase[0]);
+    imag += weight*Math.sin(phase[0]);
+  }
+  return inSector(real,imag,total);
+}
+
+function valueAt(p, x, y) {
+  return p[0]+p[1]*x+p[2]*y+p[3]*x*x+p[4]*x*y+p[5]*y*y;
+}
+
+function sumAt(items, x, y, angles) {
+  let real = 0, imag = 0, total = 0;
+  for (let i=0; i<items.length; i++) {
+    const amplitude = Math.exp(valueAt(items[i].log, x, y));
+    const angle = valueAt(items[i].phase, x, y);
+    if (angles) angles[i] = angle;
+    real += amplitude*Math.cos(angle);
+    imag += amplitude*Math.sin(angle);
+    total += amplitude;
+  }
+  return [real, imag, total];
+}
+
+// A single corner can rule out a guide. Evaluate the same sum for all
+// candidates at that corner, then rotate the result by each guide's angle.
+// Passing the four checks is never enough to accept a guide.
+function screenCorners(items, candidates, [x,y]) {
+  for (const u of [-x,x]) for (const v of [-y,y]) {
+    const [re,im,total] = sumAt(items,u,v);
+    candidates = candidates.filter(({phase}) => {
+      const angle = valueAt(phase,u,v), c = Math.cos(angle), s = Math.sin(angle);
+      return inSector(re*c + im*s, im*c - re*s, total);
+    });
+    if (!candidates.length) return candidates;
+  }
+  return candidates;
+}
+
+// Suggest one constant rotation of a reference wave. A correction below
+// 3π/4 leaves a gap wider than a quarter turn in the difference angles.
+// Such a gap crosses a quadrant boundary, so its endpoints occur among
+// the first and last samples of the four quadrants. No sorting is needed.
+// The samples only propose a rotation. The continuous proof must pass.
+function rotatedGuide(items, [x,y]) {
+  const low = new Float64Array(4*items.length).fill(Infinity);
+  const high = new Float64Array(4*items.length).fill(-Infinity);
+  const angles = [];
+  function sample(u,v) {
+    const [re,im,total] = sumAt(items,u,v,angles);
+    if (!(re*re + im*im > (total*sampleMargin)**2)) return false;
+    const argument = Math.atan2(im,re);
+    for (let i=0; i<angles.length; i++) {
+      const a = (argument - angles[i])/tau;
+      const turn = a - Math.floor(a);
+      const slot = 4*i + Math.min(3, Math.floor(4*turn));
+      low[slot] = Math.min(low[slot], turn);
+      high[slot] = Math.max(high[slot], turn);
+    }
+    return true;
+  }
+  if (!sample(0,0)) return null;
+  // Bisect the edges, checking only new points. Once every quarter-turn
+  // gap has closed, adding more points cannot open one again.
+  let best;
+  for (let intervals=1; intervals<=64; intervals*=2) {
+    for (let j=intervals === 1 ? 0 : 1; j<intervals; j+=2) {
+      const t = 2*j/intervals-1;
+      if (!sample(x*t,y) || !sample(-x*t,-y) || !sample(x,-y*t) || !sample(-x,y*t)) return null;
+    }
+    if (intervals < 8) continue;
+    best = widestGap(low, high);
+    if (!best) return null;
+  }
+
+  const phase = items[best.index].phase.slice();
+  phase[0] += tau*(best.shift - Math.round(best.shift));
+  return { phase, log: items[best.index].log };
+}
+
+function widestGap(low, high) {
+  let gap = .25, index, shift;
+  for (let start=0; start<low.length; start+=4) {
+    let last = Math.max(high[start], high[start+1], high[start+2], high[start+3])-1;
+    for (let j=start; j<start+4; j++) {
+      if (!Number.isFinite(low[j])) continue;
+      if (low[j]-last > gap) {
+        gap = low[j]-last;
+        index = start/4;
+        // Put the branch cut in the gap. The reference faces the other way.
+        shift = (last+low[j]+1)/2;
+      }
+      last = high[j];
+    }
+  }
+  return index === undefined ? null : {index, shift};
 }
 
 function projectedSum(items, radius) {
-  // A fixed budget limits work during a parameter drag. Never turn a
-  // partial check into an answer. Start with the strongest central waves.
-  const candidates = [...items].sort((a,b) => b.log[0] - a.log[0]).slice(0, 5);
-  for (const guide of candidates) {
+  const initial = [...items].sort((a,b) => b.log[0] - a.log[0]).slice(0, 5);
+  const candidates = screenCorners(items, initial, radius);
+  const varying = items.some(({log}) => log.some((v,i) => i > 0 && v !== items[0].log[i]));
+  let remaining = boxLimit * initial.length;
+
+  function prove(guide, limit) {
     const terms = items.map(item => ({
       phase: minus(item.phase, guide.phase), log: minus(item.log, guide.log),
     }));
+    // The disk bound assumes that the reference is an actual summand.
+    // A rotated guide has no such index and uses projections throughout.
+    const index = items.length === 3 && varying ? items.indexOf(guide) : -1;
     let wide = false;
     function certified(local, span) {
       if (positiveProjection(local, span, 0)) return true;
+      if (index >= 0 && boundedPair(local[(index+1)%3], local[(index+2)%3], span)) return true;
       if (positiveProjection(local, span, Math.PI/4) || positiveProjection(local, span, -Math.PI/4)) {
         wide = true;
         return true;
       }
       return false;
     }
-    if (certified(terms, radius)) return { phase: guide.phase, sum: true, wide };
+    if (!varying && certified(terms, radius)) return { phase: guide.phase, sum: true, wide };
 
-    // Nearly parallel wave vectors can leave only one direction of
-    // variation. Bound the rotated rectangle from outside, never by
-    // resampling. If a corner makes the test inconclusive we decline.
-    const distance = t => Math.hypot(t.phase[1], t.phase[2]);
-    const axis = terms.reduce((a,b) => distance(a) >= distance(b) ? a : b);
-    const norm = distance(axis);
-    const c = norm ? axis.phase[1]/norm : 1, s = norm ? axis.phase[2]/norm : 0;
-    const [x,y] = radius;
-    const extent = [Math.abs(c)*x+Math.abs(s)*y, Math.abs(c)*y+Math.abs(s)*x];
-    const rotated = terms.map(({phase,log}) => ({phase: rotate(phase,c,s), log: rotate(log,c,s)}));
-    let remaining = boxLimit;
+    // Keep the original image boundary when amplitudes vary. A larger
+    // rotated box can contain a cancellation just outside the image.
+    // For constant relative amplitudes, align the boxes with the fastest
+    // wave. Parallel waves then need subdivision along only one axis.
+    let localTerms = terms, extent = radius;
+    if (!varying) {
+      const distance = t => Math.hypot(t.phase[1], t.phase[2]);
+      const axis = terms.reduce((a,b) => distance(a) >= distance(b) ? a : b);
+      const norm = distance(axis);
+      if (norm) {
+        const c = axis.phase[1]/norm, s = axis.phase[2]/norm;
+        const [x,y] = radius;
+        extent = [Math.abs(c)*x+Math.abs(s)*y, Math.abs(c)*y+Math.abs(s)*x];
+        localTerms = terms.map(({phase,log}) => ({phase: rotate(phase,c,s), log}));
+      }
+    }
+    const start = remaining;
     function check(local, span, depth) {
-      if (--remaining < 0) return false;
+      if (start-remaining >= limit) return false;
+      remaining--;
       if (certified(local, span)) return true;
-      if (depth >= 18 || !certified(local, [0,0])) return false;
+      if (depth >= 24 || !centerInSector(local)) return false;
       const variation = i => local.reduce((total, term) => {
         const width = p => span[i]*(Math.abs(p[1+i]) + 2*span[i]*Math.abs(p[3+2*i]) + span[1-i]*Math.abs(p[4]));
         return total + width(term.phase) + width(term.log);
@@ -281,9 +425,21 @@ function projectedSum(items, radius) {
       })), [span[0]-dx, span[1]-dy], depth+1);
       return child(-1) && child(1);
     }
-    if (check(rotated, extent, 0)) return { phase: guide.phase, sum: true, wide };
+    if (check(localTerms, extent, 0)) return { phase: guide.phase, sum: true, wide };
+    return null;
   }
-  return null;
+
+  // Keep each surviving wave's original allowance. Only try a rotated
+  // reference for three waves with varying relative amplitudes, and only
+  // with boxes left over after trying the original references.
+  const allowance = Math.floor(remaining / Math.max(1,candidates.length));
+  for (const guide of candidates) {
+    const result = prove(guide, allowance);
+    if (result) return result;
+  }
+  if (!remaining || !varying || items.length !== 3) return null;
+  const rotated = rotatedGuide(items, radius);
+  return rotated && prove(rotated, remaining);
 }
 
 // Defer a chain of additions until all its summands are known. A strong

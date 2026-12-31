@@ -86,6 +86,39 @@ test('a wave can gain two turns between separate amplitude crossings', () => {
   assert.equal(atPhase(4, Math.PI/2), null);
 });
 
+test('a Gabor sum can use a rotated reference but must reject a zero between samples', () => {
+  // After removing the middle Gaussian and carrier the two remaining
+  // magnitudes are q exp(±βx). Together their squared magnitude is
+  // 4q²(sinh²(βx) + sin²(kx)). This reaches 1 exactly at |x| = r.
+  const pi = Math.PI, beta = pi/64, carrier = 15*pi/16;
+  const testAt = (r, k = pi/36, period = 4) => {
+    const q = 0.5 / Math.hypot(Math.sinh(beta*r), Math.sin(k*r));
+    const terms = [0,1,-1].map(sign => {
+      const x = sign*2, u = carrier + sign*k, v = sign ? 2*pi/period : 0;
+      return { coordinateSystem: 'analytic', functionType: 'gabor2d', params: {
+        centerX: x, sigmaX: 16, sigmaY: 16, amplitude: sign ? q*Math.exp(beta) : 1,
+        phase: u*x + sign*pi/2, rotation: Math.atan2(v,u), wavelength: 2*pi/Math.hypot(u,v),
+      } };
+    });
+    return phaseReferenceLaw({ representation: 'complex', dimensionX: 31, dimensionY: 17,
+      zeroCentered: true, yAxisMode: 'math', complexExpression: { terms, combineRule: [T,ADD,T,ADD,T] } });
+  };
+  close(testAt(15.5).linear[0], carrier);
+  assert.equal(testAt(15), null);
+  assert.equal(testAt(14.5), null);
+
+  // At x = 10 the pair must turn through this additional angle to
+  // cancel the central wave. Only the shorter period reaches it for
+  // |y| ≤ 8, even though neither image has a zero at a pixel center.
+  const k = pi/48;
+  const angle = Math.atan2(Math.tanh(10*beta), Math.tan(10*k));
+  assert.ok(96*angle/(2*pi) > 8);
+  assert.ok(64*angle/(2*pi) > 5 && 64*angle/(2*pi) < 6);
+  const guide = testAt(10,k,96);
+  assert.ok(guide?.usesAngle);
+  assert.equal(testAt(10,k,64), null);
+});
+
 test('tilted and multi-wave phase guides must exclude cancellations between pixels', () => {
   const term = (functionType, params) => ({ coordinateSystem: 'analytic', functionType, params });
   const law = (terms, combineRule) => phaseReferenceLaw({

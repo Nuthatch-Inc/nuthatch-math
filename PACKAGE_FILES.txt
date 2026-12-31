@@ -587,6 +587,7 @@ src/signals/transforms/cosineBasis.js
 src/signals/transforms/fftHelpers.js
 src/signals/transforms/frftBasis.js
 src/signals/transforms/frftParameters.js
+src/signals/transforms/frftStack.js
 src/signals/transforms/gpuFractionalFourier.js
 src/signals/transforms/hankel.js
 src/signals/transforms/hartley.js

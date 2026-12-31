@@ -293,13 +293,12 @@ function compileProgram(vsSource, fsSource) {
       vs = gl.createShader(gl.VERTEX_SHADER);
       fs = gl.createShader(gl.FRAGMENT_SHADER);
       if (!vs || !fs) throw new Error('GPU shader allocation failed.');
-      for (const [shader, source, label] of [[vs, vsSource, 'Vertex'], [fs, fsSource, 'Fragment']]) {
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-          throw new Error(`${label} shader compilation failed: ${gl.getShaderInfoLog(shader) || 'No compiler log.'}`);
-        }
-      }
+      // Submit both shaders before waiting for a result. Asking about
+      // each compile here can block the browser twice per program.
+      gl.shaderSource(vs, vsSource);
+      gl.shaderSource(fs, fsSource);
+      gl.compileShader(vs);
+      gl.compileShader(fs);
 
       prog = gl.createProgram();
       if (!prog) throw new Error('GPU program allocation failed.');
@@ -307,6 +306,11 @@ function compileProgram(vsSource, fsSource) {
       gl.attachShader(prog, fs);
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        for (const [shader, label] of [[vs, 'Vertex'], [fs, 'Fragment']]) {
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            throw new Error(`${label} shader compilation failed: ${gl.getShaderInfoLog(shader) || 'No compiler log.'}`);
+          }
+        }
         throw new Error(`GPU program linking failed: ${gl.getProgramInfoLog(prog) || 'No linker log.'}`);
       }
 
